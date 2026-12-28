@@ -13,7 +13,8 @@
     "gen": "node scripts/gen-schema.mjs && supabase gen types typescript > src/database.types.ts",
     "build:preview": "VITE_SINGLE=1 VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= vite build",
     "seed:demo": "node --env-file=.env.local scripts/seed-demo.mjs",
-    "serve:dist": "node scripts/serve-dist.mjs"
+    "serve:dist": "node scripts/serve-dist.mjs",
+    "test:preview": "node tests/e2e/preview.mjs"
   },
   "keywords": [],
   "author": "",

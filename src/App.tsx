@@ -1,6 +1,7 @@
 import { QueryClientProvider } from '@tanstack/react-query'
 import { MotionConfig } from 'motion/react'
 import { lazy, Suspense, useEffect, type ReactNode } from 'react'
+import { isPreview } from '@/data/db'
 import { BrowserRouter, MemoryRouter, Navigate, Route, Routes, useLocation } from 'react-router'
 import { Forgot, Login, Reset } from './auth/screens'
 import { SessionProvider, useSession } from './auth/session'
@@ -27,7 +28,7 @@ function Gate({ children }: { children: ReactNode }) {
   if (s.status === 'error') return <div className="splash"><Empty art="cursor" title="Your workspace could not load" text={`${s.error} Everything you saved is still there.`} action={<Btn kind="main" onClick={s.retry}>Try again</Btn>} /></div>
   if (s.recovering) return <Navigate to="/reset" replace />
   if (s.status === 'new') return <Navigate to="/start/cover" replace />
-  if (s.status === 'out') return <Navigate to={loc.pathname === '/' ? '/start/cover' : '/login'} replace />
+  if (s.status === 'out') return <Navigate to={isPreview || loc.pathname === '/' ? '/start/cover' : '/login'} replace />
   return <>{children}</>
 }
 /** Pages for signed-out people; anyone with a workspace is sent to it. */

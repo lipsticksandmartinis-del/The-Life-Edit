@@ -43,6 +43,7 @@ It refuses to touch an account that already has a planner.
 | `npm test` | Dates, recurrence, streaks, money, layout, Wrapped |
 | `npm run test:rls` | Two real accounts against every table, foreign key, file and the deletion function |
 | `npm run test:e2e` | Browser suites: auth, planner, blueprint, memoir, settings |
+| `npm run test:preview` | The self-contained preview file in a sandboxed frame. Run `npm run build:preview` first; needs no server or database |
 
 The last two need local Supabase. End-to-end also needs `npm run dev` running, a Playwright Chromium, and the demo account for the accessibility scan. They refuse to run against a remote project. To test the production build with its real security headers: `npm run build`, `npm run serve:dist`, then `BASE_URL=http://127.0.0.1:4173 npm run test:e2e`.
 
