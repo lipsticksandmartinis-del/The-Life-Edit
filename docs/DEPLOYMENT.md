@@ -48,3 +48,9 @@ Add the domain to Cloudflare (it must use Cloudflare's nameservers), then add it
 - Schema changes: add a new file in `supabase/migrations`, test locally, then `npx supabase db push`.
 - Character portraits are optional. Add only art you have the rights to (see README, Swap the pictures).
 - Before inviting the public, add a privacy policy and terms. The app stores journal, wellbeing and money records.
+
+## 6. Releasing V2
+Run these in the Supabase SQL Editor **before** the new version goes live, in order. They only add things; nothing existing changes.
+1. `supabase/migrations/20270103000000_premium_waitlist.sql`
+
+**Reading the waitlist:** Supabase, Table Editor, `premium_waitlist`, Export, CSV. Each row has the email, the date joined (`created_at`) and what they are most excited about (`interest`). It holds personal data: keep downloads private and use them only to announce Premium.

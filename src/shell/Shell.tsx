@@ -1,10 +1,10 @@
-import { ChevronDown, Home as HomeIcon, Menu, NotebookPen, Plus, Search as SearchIcon, Settings, Sun, X } from 'lucide-react'
+import { ChevronDown, Home as HomeIcon, Menu, NotebookPen, Plus, Search as SearchIcon, Sun, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { saveProfile, useProfile, useProfileEffects } from '@/auth/session'
 import { brand } from '@/config/brand'
-import { nav } from '@/config/nav'
+import { groupOf, nav, places, type NavItem } from '@/config/nav'
 import { db, isPreview, useLoad } from '@/data/db'
 import { celebrate, newEvent, newTask } from '@/data/tasks'
 import { fmtLong, today } from '@/lib/dates'
@@ -30,21 +30,30 @@ export function Shell() {
     <a className="skip-link" href="#main" onClick={(e) => { e.preventDefault(); main.current?.focus() }}>Skip to content</a>
     <aside className={cx('side', menu && 'open')} aria-label="Notebooks"><div className="side-top"><Link to="/home" className="wordmark">{brand.name}</Link><IconBtn className="only-sm" label="Close menu" onClick={() => setMenu(false)}><X size={20} /></IconBtn></div><Nav /></aside>
     <div className="stage"><TopBar />{isPreview && <p className="preview-note">Preview mode. Your changes stay in this browser and are not backed up.</p>}
-      <div className="stage-in"><main id="main" ref={main} tabIndex={-1}><Boundary k={loc.pathname}><Suspense fallback={<Loading />}><Outlet /></Suspense></Boundary></main>{rail && <aside className="rail" aria-label="Calendar and upcoming"><MiniCal /><Upcoming /><Deadlines /></aside>}</div></div>
+      <div className="stage-in"><main id="main" ref={main} tabIndex={-1}><SubNav path={loc.pathname} /><Boundary k={loc.pathname}><Suspense fallback={<Loading />}><Outlet /></Suspense></Boundary></main>{rail && <aside className="rail" aria-label="Calendar and upcoming"><MiniCal /><Upcoming /><Deadlines /></aside>}</div></div>
     <nav className="bottom" aria-label="Main"><NavLink to="/home"><HomeIcon size={20} />Home</NavLink><NavLink to="/agenda/today"><Sun size={20} />Today</NavLink><QuickAdd mobile /><NavLink to="/memoir/journal"><NotebookPen size={20} />Journal</NavLink><button type="button" aria-expanded={menu} onClick={() => setMenu(true)}><Menu size={20} />Menu</button></nav>
     <Search /><Companion />
   </div>
 }
 function Nav() {
-  const p = useProfile(), toggle = (b: string) => void saveProfile(p, { nav_collapsed: p.nav_collapsed.includes(b) ? p.nav_collapsed.filter((x) => x !== b) : [...p.nav_collapsed, b] }).catch(() => {})
+  const p = useProfile(), at = useLocation().pathname, toggle = (b: string) => void saveProfile(p, { nav_collapsed: p.nav_collapsed.includes(b) ? p.nav_collapsed.filter((x) => x !== b) : [...p.nav_collapsed, b] }).catch(() => {})
   return <nav className="nav"><NavLink to="/home" className="nav-home"><Pixel name="heart" size={18} />Home</NavLink>
-    {nav.map((n, i) => { const b = p.notebooks[i], shut = p.nav_collapsed.includes(n.base); return <section key={n.base} style={tint(b.color)}><button type="button" className="nav-tab" aria-expanded={!shut} onClick={() => toggle(n.base)}><span>{b.name}</span><ChevronDown size={15} /></button>{!shut && <ul>{n.items.map((x) => <li key={x.to}><NavLink to={x.to}><Pixel name={x.art} size={16} />{x.name}</NavLink></li>)}</ul>}</section> })}
-    <NavLink to="/settings" className="nav-home"><Settings size={17} />Settings</NavLink></nav>
+    {nav.map((n, i) => { const b = p.notebooks[i], shut = p.nav_collapsed.includes(n.base); return <section key={n.base} style={tint(b.color)}><button type="button" className="nav-tab" aria-expanded={!shut} onClick={() => toggle(n.base)}><span>{b.name}</span><ChevronDown size={15} /></button>{!shut && <><ul>{n.items.filter((x) => !x.more).map((x) => <li key={x.to}><Item x={x} at={at} /></li>)}</ul><More items={n.items.filter((x) => x.more)} at={at} open={p.nav_collapsed.includes(`more-${n.base}`)} toggle={() => toggle(`more-${n.base}`)} /></>}</section> })}
+    <div className="nav-places">{places.map((x) => <Item key={x.to} x={x} at={at} />)}</div></nav>
 }
+const Item = ({ x, at }: { x: NavItem; at: string }) => <NavLink to={x.to} className={({ isActive }) => (isActive || x.group?.some(([to]) => to === at) ? 'active' : '')}><Pixel name={x.art} size={16} />{x.name}</NavLink>
+/** Pages that are kept but not on show. Opens by itself when you are on one of them; the choice is remembered. */
+function More({ items, at, open, toggle }: { items: NavItem[]; at: string; open: boolean; toggle: () => void }) {
+  if (!items.length) return null
+  const here = items.some((x) => x.to === at), on = open || here
+  return <><button type="button" className="nav-more" aria-expanded={on} disabled={here} onClick={toggle}>More<ChevronDown size={14} /></button>{on && <ul>{items.map((x) => <li key={x.to}><Item x={x} at={at} /></li>)}</ul>}</>
+}
+/** Tabs between pages that share one link in the menu. */
+function SubNav({ path }: { path: string }) { const g = groupOf(path); return g ? <nav className="tabs subnav" aria-label="In this section">{g.map(([to, name]) => <NavLink key={to} to={to} end>{name}</NavLink>)}</nav> : null }
 function TopBar() {
   const p = useProfile(), t = timer.use(), run = !!t && (t.endsAt != null || t.left < t.planned); useTick(!!t?.endsAt)
   return <header className="top"><button type="button" className="search-btn" onClick={() => searchOpen.set(true)}><SearchIcon size={16} /><span>Search your planner</span><kbd>Ctrl K</kbd></button><span className="top-date">{fmtLong(today())}</span>
-    {run && <Link to="/agenda/focus" className="top-timer" aria-label="Open focus timer"><Pixel name="clock" size={16} />{clock(leftOf(t))}</Link>}<ReminderBell /><QuickAdd /><Link to="/settings" className="avatar" aria-label="Settings and profile"><MiniJournal look={p} /></Link></header>
+    {run && <Link to="/agenda/focus" className="top-timer" aria-label="Open focus timer"><Pixel name="clock" size={16} />{clock(leftOf(t))}</Link>}<ReminderBell /><QuickAdd /><Link to="/personalize" className="avatar" aria-label="Personalize your journal"><MiniJournal look={p} /></Link></header>
 }
 export async function newEntry(go: (to: string) => void, init: { kind?: string; prompt?: string; title?: string } = {}) { try { const e = await db.insert('journal_entries', { day: today(), ...init }); go(`/memoir/journal?open=${e.id}`) } catch { /* toast offers retry */ } }
 function QuickAdd({ mobile }: { mobile?: boolean }) {

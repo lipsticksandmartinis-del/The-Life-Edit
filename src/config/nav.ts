@@ -1,6 +1,25 @@
 import type { Art } from '@/ui/pixel'
-export const nav: { base: string; items: { to: string; name: string; art: Art }[] }[] = [
-  { base: 'agenda', items: [{ to: '/agenda/today', name: 'Today', art: 'sun' }, { to: '/agenda/calendar', name: 'Calendar', art: 'calendar' }, { to: '/agenda/projects', name: 'Projects', art: 'folder' }, { to: '/agenda/habits', name: 'Habits', art: 'flower' }, { to: '/agenda/routines', name: 'Routines', art: 'mirror' }, { to: '/agenda/focus', name: 'Focus timer', art: 'clock' }, { to: '/agenda/dump', name: 'Brain dump', art: 'pen' }, { to: '/agenda/reset', name: 'Sunday reset', art: 'cup' }] },
-  { base: 'blueprint', items: [{ to: '/blueprint/vision', name: 'Vision board', art: 'eye' }, { to: '/blueprint/goals', name: 'Goals', art: 'heart' }, { to: '/blueprint/learning', name: 'Learning', art: 'book' }, { to: '/blueprint/ideas', name: 'Ideas bank', art: 'sparkle' }, { to: '/blueprint/audit', name: 'Life audit', art: 'gem' }, { to: '/blueprint/money', name: 'Money', art: 'coin' }, { to: '/blueprint/evidence', name: 'Evidence folder', art: 'star' }] },
-  { base: 'memoir', items: [{ to: '/memoir/journal', name: 'Journal', art: 'letter' }, { to: '/memoir/letters', name: 'Future letters', art: 'key' }, { to: '/memoir/wellbeing', name: 'Wellbeing', art: 'drop' }, { to: '/memoir/library', name: 'The Library', art: 'book' }, { to: '/memoir/cinema', name: 'The Cinema', art: 'film' }, { to: '/memoir/quotes', name: 'Quotes and songs', art: 'lips' }, { to: '/memoir/experiences', name: 'Experience index', art: 'shoe' }, { to: '/memoir/quests', name: 'Side quests', art: 'crown' }, { to: '/memoir/museum', name: 'Museum of Memories', art: 'camera' }, { to: '/memoir/wrapped', name: 'Wrapped', art: 'bow' }] },
+/** `group` lists pages that share one link and show as tabs above the page. `more` pages sit under "More". Every page keeps its own address, so old links still work. */
+export interface NavItem { to: string; name: string; art: Art; group?: [to: string, name: string][]; more?: boolean }
+export const nav: { base: string; items: NavItem[] }[] = [
+  { base: 'agenda', items: [
+    { to: '/agenda/today', name: 'Today', art: 'sun' }, { to: '/agenda/calendar', name: 'Calendar', art: 'calendar' },
+    { to: '/agenda/projects', name: 'Projects & Ideas', art: 'folder', group: [['/agenda/projects', 'Projects'], ['/blueprint/ideas', 'Ideas'], ['/agenda/dump', 'Brain dump']] },
+    { to: '/agenda/habits', name: 'Habits & Routines', art: 'flower', group: [['/agenda/habits', 'Habits'], ['/agenda/routines', 'Routines']] }] },
+  { base: 'blueprint', items: [
+    { to: '/blueprint/goals', name: 'Goals & Learning', art: 'heart', group: [['/blueprint/goals', 'Goals'], ['/blueprint/learning', 'Learning']] },
+    { to: '/blueprint/vision', name: 'Vision Board', art: 'eye' }, { to: '/blueprint/archetype', name: 'Your Archetype', art: 'crown' },
+    { to: '/agenda/reset', name: 'Rituals & Resets', art: 'cup', group: [['/agenda/reset', 'Sunday reset'], ['/blueprint/audit', 'Life audit']] },
+    { to: '/blueprint/money', name: 'Money', art: 'coin', more: true }, { to: '/blueprint/evidence', name: 'Evidence folder', art: 'star', more: true }] },
+  { base: 'memoir', items: [
+    { to: '/memoir/journal', name: 'Journal', art: 'letter' }, { to: '/memoir/museum', name: 'Museum of Memories', art: 'camera' },
+    { to: '/memoir/letters', name: 'Future letters', art: 'key', more: true }, { to: '/memoir/wellbeing', name: 'Wellbeing', art: 'drop', more: true }, { to: '/memoir/library', name: 'The Library', art: 'book', more: true },
+    { to: '/memoir/cinema', name: 'The Cinema', art: 'film', more: true }, { to: '/memoir/quotes', name: 'Quotes and songs', art: 'lips', more: true }, { to: '/memoir/wrapped', name: 'Wrapped', art: 'bow', more: true }] },
 ]
+/** Destinations of their own, below the notebooks. */
+export const places: NavItem[] = [
+  { to: '/agenda/focus', name: 'Focus timer', art: 'clock' },
+  { to: '/memoir/quests', name: 'Side Quests', art: 'shoe', group: [['/memoir/quests', 'Side quests'], ['/memoir/experiences', 'My experiences']] },
+  { to: '/personalize', name: 'Personalize', art: 'hanger' }, { to: '/settings', name: 'Settings', art: 'cursor' }, { to: '/premium', name: 'Explore Premium', art: 'sparkle' },
+]
+export const groupOf = (path: string) => [...nav.flatMap((n) => n.items), ...places].find((x) => x.group?.some(([to]) => to === path))?.group

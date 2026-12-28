@@ -16,7 +16,7 @@ const copy: Record<string, [string, string]> = {
   cover: ['Pick your cover', 'This is the journal you will carry all year. You can change it whenever you like.'],
   charms: ['Dress the elastic', 'Choose a colour, then clip on up to eight charms.'],
   you: ['Make it yours', 'Your opening page writes itself as you type.'],
-  arc: ['Who are you becoming this year?', 'Pick an inspiration. It shapes suggestions, never limits them, and you can switch any time.'],
+  arc: ['Who are you becoming this year?', 'Pick an archetype, or skip it. It shapes suggestions, never limits them, and you can switch any time.'],
 }
 export function FirstPage({ name, title, initials, manifestation }: { name: string; title?: string; initials?: string; manifestation: string }) {
   return <div className="first-page"><span className="fp-year">{brand.edition}</span><span className="fp-this">This journal belongs to</span><strong>{name || 'Your name'}</strong>{title && <em>{title}</em>}<p>{manifestation || 'Your words for the year go here.'}</p>{initials && <span className="fp-mono">{initials}</span>}</div>
@@ -52,6 +52,6 @@ export function Onboarding() {
 }
 function Wrap({ children, step }: { children: React.ReactNode; step?: number }) {
   const s = useSession()
-  return <div className="ob"><header className="ob-top"><span className="wordmark">{brand.name}</span>{step != null && step < 4 && <ol className="ob-steps" aria-label="Progress">{['Cover', 'Charms', 'You', 'Arc'].map((n, k) => <li key={n} aria-current={k === step ? 'step' : undefined} className={k < step ? 'done' : ''}>{k < step ? <Link to={`/start/${steps[k]}`}>{n}</Link> : n}</li>)}</ol>}{s.status === 'new' ? <button className="link" onClick={() => void s.signOut()}>Log out</button> : <Link to="/login">Log in</Link>}</header><main className="ob-main">{children}</main></div>
+  return <div className="ob"><header className="ob-top"><span className="wordmark">{brand.name}</span>{step != null && step < 4 && <ol className="ob-steps" aria-label="Progress">{['Cover', 'Charms', 'You', 'Archetype'].map((n, k) => <li key={n} aria-current={k === step ? 'step' : undefined} className={k < step ? 'done' : ''}>{k < step ? <Link to={`/start/${steps[k]}`}>{n}</Link> : n}</li>)}</ol>}{s.status === 'new' ? <button className="link" onClick={() => void s.signOut()}>Log out</button> : <Link to="/login">Log in</Link>}</header><main className="ob-main">{children}</main></div>
 }
 export { blank }

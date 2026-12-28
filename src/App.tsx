@@ -20,6 +20,7 @@ const Habits = p(() => import('./pages/Habits'), 'Habits'), Routines = p(() => i
 const Vision = p(() => import('./pages/Vision'), 'Vision'), Goals = p(() => import('./pages/Goals'), 'Goals'), Learning = p(() => import('./pages/Goals'), 'Learning'), Audit = p(() => import('./pages/Audit'), 'Audit'), Money = p(() => import('./pages/Money'), 'Money'), Evidence = p(() => import('./pages/Collections'), 'Evidence')
 const Journal = p(() => import('./pages/Journal'), 'JournalPage'), Letters = p(() => import('./pages/Letters'), 'Letters'), Wellbeing = p(() => import('./pages/Wellbeing'), 'Wellbeing'), Library = p(() => import('./pages/Culture'), 'Library'), Cinema = p(() => import('./pages/Culture'), 'Cinema'), Quotes = p(() => import('./pages/Culture'), 'Quotes')
 const Experiences = p(() => import('./pages/Collections'), 'Experiences'), Quests = p(() => import('./pages/Quests'), 'Quests'), Museum = p(() => import('./pages/Museum'), 'Museum'), Wrapped = p(() => import('./pages/Wrapped'), 'Wrapped'), Settings = p(() => import('./pages/Settings'), 'Settings')
+const Personalize = p(() => import('./pages/Personalize'), 'Personalize'), YourArchetype = p(() => import('./pages/Archetype'), 'YourArchetype'), Premium = p(() => import('./pages/Premium'), 'Premium')
 
 const Splash = () => <div className="splash" role="status" aria-label="Loading"><span className="splash-dot" /></div>
 function Gate({ children }: { children: ReactNode }) {
@@ -46,7 +47,7 @@ export function App() {
         <Route path="/agenda/today" element={<Today />} /><Route path="/agenda/calendar" element={<Calendar />} /><Route path="/agenda/projects" element={<Projects />} /><Route path="/agenda/projects/:id" element={<Board />} /><Route path="/agenda/habits" element={<Habits />} /><Route path="/agenda/routines" element={<Routines />} /><Route path="/agenda/focus" element={<Focus />} /><Route path="/agenda/dump" element={<Dump />} /><Route path="/agenda/reset" element={<Review />} />
         <Route path="/blueprint/vision" element={<Vision />} /><Route path="/blueprint/goals" element={<Goals />} /><Route path="/blueprint/learning" element={<Learning />} /><Route path="/blueprint/ideas" element={<Ideas />} /><Route path="/blueprint/audit" element={<Audit />} /><Route path="/blueprint/money" element={<Money />} /><Route path="/blueprint/evidence" element={<Evidence />} />
         <Route path="/memoir/journal" element={<Journal />} /><Route path="/memoir/letters" element={<Letters />} /><Route path="/memoir/wellbeing" element={<Wellbeing />} /><Route path="/memoir/library" element={<Library />} /><Route path="/memoir/cinema" element={<Cinema />} /><Route path="/memoir/quotes" element={<Quotes />} /><Route path="/memoir/experiences" element={<Experiences />} /><Route path="/memoir/quests" element={<Quests />} /><Route path="/memoir/museum" element={<Museum />} /><Route path="/memoir/wrapped" element={<Wrapped />} />
-        <Route path="/settings" element={<Settings />} />
+        <Route path="/settings" element={<Settings />} /><Route path="/personalize" element={<Personalize />} /><Route path="/blueprint/archetype" element={<YourArchetype />} /><Route path="/premium" element={<Premium />} />
       </Route>
       <Route path="/" element={<Gate><Navigate to="/home" replace /></Gate>} /><Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

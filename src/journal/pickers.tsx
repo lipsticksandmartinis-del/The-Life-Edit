@@ -27,15 +27,15 @@ export function CharmPick({ look, set }: P) {
 export function ManifestPick({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return <div className="field"><label htmlFor="mani">Your manifestation for the year</label><textarea id="mani" rows={2} maxLength={280} placeholder="Write your own, or pick one below" value={value} onChange={(e) => onChange(e.target.value)} /><div className="mani">{manifestations.map((m) => <button type="button" key={m} aria-pressed={m === value} onClick={() => onChange(m)}>{m}</button>)}</div></div>
 }
-const emblem: Record<string, Art> = { strategist: 'crown', 'free-spirit': 'sun', siren: 'eye', columnist: 'shoe', advocate: 'gavel', scholar: 'book', stylist: 'hanger', ruler: 'lips', reinventor: 'cup', perfectionist: 'spoon', apprentice: 'bag', editor: 'scissors', 'truth-teller': 'camera', heir: 'gem', partner: 'tower' }
+const emblem: Record<string, Art> = { strategist: 'crown', 'free-spirit': 'sun', siren: 'eye', columnist: 'pen', advocate: 'flower', scholar: 'book', stylist: 'hanger', ruler: 'lips', reinventor: 'butterfly', perfectionist: 'spoon', apprentice: 'bag', editor: 'scissors', 'truth-teller': 'mirror', heir: 'gem', partner: 'tower' }
 export const Emblem = ({ id, size = 40 }: { id: string; size?: number }) => <Pixel name={emblem[id] ?? 'star'} size={size} />
-/** The character's portrait, or the pixel emblem when there is no picture. */
+/** The archetype's picture, or the pixel emblem when there is no picture. */
 export const ArcArt = ({ a, size }: { a: Archetype; size: number }) => { const src = portrait(a); return <span className={cx('arc-art', src && 'photo')}>{src ? <img src={src} alt="" loading="lazy" decoding="async" /> : <Emblem id={a.id} size={size} />}</span> }
 export function ArcPick({ value, onChange }: { value: string; onChange: (id: string) => void }) {
-  return <div className="arcs" role="radiogroup" aria-label="Main character arc">{archetypes.map((a) => <button type="button" key={a.id} role="radio" aria-checked={a.id === value} className="arc" style={{ '--a': a.palette[0], '--b': a.palette[1], '--e': a.palette[2] } as React.CSSProperties} onClick={() => onChange(a.id)}><ArcArt a={a} size={44} /><b>{a.title}</b><span>{a.inspiration}</span><small>{a.keywords}</small></button>)}</div>
+  return <div className="arcs" role="radiogroup" aria-label="Archetype">{archetypes.map((a) => <button type="button" key={a.id} role="radio" aria-checked={a.id === value} className="arc" style={{ '--a': a.palette[0], '--b': a.palette[1], '--e': a.palette[2] } as React.CSSProperties} onClick={() => onChange(a.id)}><ArcArt a={a} size={44} /><b>{a.title}</b><small>{a.keywords}</small></button>)}</div>
 }
 export function ArcDetail({ a }: { a: Archetype }) {
-  return <div className="arc-detail" style={{ '--a': a.palette[0], '--b': a.palette[1], '--e': a.palette[2] } as React.CSSProperties}><div className="arc-top"><ArcArt a={a} size={52} /><div><h3>{a.title}</h3><p className="muted">Inspired by {a.inspiration}</p></div></div><p>{a.description}</p><p className="hand">{a.affirmation}</p>
+  return <div className="arc-detail" style={{ '--a': a.palette[0], '--b': a.palette[1], '--e': a.palette[2] } as React.CSSProperties}><div className="arc-top"><ArcArt a={a} size={52} /><div><h3>{a.title}</h3><p className="muted">{a.keywords}</p></div></div><p>{a.description}</p><p className="hand">{a.affirmation}</p>
     <div className="arc-cols"><div><h4>Habits to try</h4><ul>{a.habits.map(([h, i]) => <li key={h}><Pixel name={i as Art} size={16} />{h}</li>)}</ul></div><div><h4>Goals to borrow</h4><ul>{a.goals.map((g) => <li key={g}>{g}</li>)}</ul><h4>Side quests</h4><ul>{a.quests.map((g) => <li key={g}>{g}</li>)}</ul></div></div></div>
 }
 export const cxl = cx

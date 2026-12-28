@@ -821,6 +821,23 @@
    ]
   ]
  },
+ "premium_waitlist": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "email",
+   "interest"
+  ],
+  "defaults": {
+   "interest": ""
+  },
+  "fks": [],
+  "uniques": [
+   []
+  ]
+ },
  "profiles": {
   "cols": [
    "id",
