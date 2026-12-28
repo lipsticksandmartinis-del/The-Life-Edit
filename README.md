@@ -62,6 +62,11 @@ The last two need local Supabase. End-to-end also needs `npm run dev` running, a
 
 **Change an archetype:** edit `src/config/archetypes.ts`; keep the `id`. **Add a theme:** add a block to `tokens.css` and an entry in `config/themes.ts`. **Change the schema:** add a migration, then `npm run gen`.
 
+## Swap the pictures
+- **Character portraits:** `src/assets/characters`, square, named after the character (`blair-waldorf.webp`). **They are film and TV stills for private preview only. Replace them with art you have the rights to before any public launch.** Delete a file and that character falls back to its pixel emblem.
+- **Wallpapers:** `src/assets/wallpapers`, listed in `src/config/backgrounds.ts`.
+- **Charms:** `public/journal/charm-<id>.webp`, 300 by 417 px with the hook at the top centre, listed in `src/config/journal.ts`. The two leather stars carry maker's marks, so check those rights too.
+
 ## How data behaves
 - Each fact is stored once. Completing a task on Today updates its project, goal links, progress ring and Wrapped.
 - Changes show at once, roll back if the server refuses, and offer a retry.

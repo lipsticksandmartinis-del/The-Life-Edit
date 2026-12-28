@@ -44,4 +44,5 @@ Add it in Vercel, Domains and follow the DNS instructions. Then update Site URL 
 ## 5. Afterwards
 - Backups: automatic backups depend on your Supabase plan. Photos are not part of database backups.
 - Schema changes: add a new file in `supabase/migrations`, test locally, then `npx supabase db push`.
+- **Before any public deploy, replace the character portraits** in `src/assets/characters` with authorised art (see README, Swap the pictures).
 - Before inviting the public, add a privacy policy and terms. The app stores journal, wellbeing and money records.

@@ -4,7 +4,9 @@ import { useSearchParams } from 'react-router'
 import { deleteAccount, saveProfile, useProfile, useSession } from '@/auth/session'
 import { archetype } from '@/config/archetypes'
 import { brand } from '@/config/brand'
+import { background } from '@/config/backgrounds'
 import { themes } from '@/config/themes'
+import { BackgroundPick } from '@/shell/Backdrop'
 import { isPreview } from '@/data/db'
 import { supabase } from '@/data/supabase'
 import type { Profile } from '@/data/types'
@@ -36,6 +38,7 @@ function Arc({ p }: { p: Profile }) { const a = archetype(p.archetype); return <
 function LookTab({ p }: { p: Profile }) {
   const { v, set } = useLocal(p), nb = (i: number, x: object) => set({ notebooks: v.notebooks.map((n, k) => (k === i ? { ...n, ...x } : n)) })
   return <><Card color="milk" art="sparkle" title="Theme"><div className="themes" role="radiogroup" aria-label="Theme">{themes.map((t) => <button type="button" key={t.id} role="radio" aria-checked={p.theme === t.id} onClick={() => void saveProfile(p, { theme: t.id }).catch(() => {})}><span>{t.swatch.map((c) => <i key={c} style={{ background: c }} />)}</span><b>{t.name}</b><small>{t.note}</small></button>)}</div></Card>
+    <Card color="milk" art="eye" title="Background"><BackgroundPick value={background(p.background).id} onChange={(id) => void saveProfile(p, { background: id }).catch(() => {})} /></Card>
     <div className="cols-2"><Card color="milk" art="book" title="Notebooks"><div className="form">{v.notebooks.map((n, i) => <div className="field" key={i}><label htmlFor={`nb${i}`}>Notebook {i + 1}</label><input id={`nb${i}`} maxLength={40} value={n.name} onChange={(e) => nb(i, { name: e.target.value })} onBlur={(e) => { if (!e.target.value.trim()) nb(i, { name: ['The Agenda', 'The Blueprint', 'The Memoir'][i] }) }} /><ColorPick value={n.color} onChange={(color) => nb(i, { color })} label={`Colour of notebook ${i + 1}`} /></div>)}</div></Card>
       <Card color="milk" art="cat" title="Companion"><div className="pets" role="radiogroup" aria-label="Companion"><button type="button" role="radio" aria-checked={!v.companion} onClick={() => set({ companion: '' })}><i />Nobody</button>{pets.map(([k, n]) => <button type="button" key={k} role="radio" aria-checked={v.companion === k} onClick={() => set({ companion: k })}><Pixel name={k as Art} size={40} />{n}</button>)}</div>{v.companion && <div className="form"><div className="field"><label htmlFor="pn">Name</label><input id="pn" maxLength={30} value={v.companion_name} onChange={(e) => set({ companion_name: e.target.value })} /></div><label className="check"><input type="checkbox" checked={v.companion_breaks} onChange={(e) => set({ companion_breaks: e.target.checked })} /><span>Suggest a stretch every 50 minutes</span></label></div>}</Card></div><p className="muted">Choose and reorder home widgets with “Edit home” on the home page.</p></>
 }

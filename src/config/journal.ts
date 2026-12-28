@@ -12,6 +12,7 @@ export const elastics = [
 export const charmTypes = [
   { id: 'martini', name: 'Martini glass' }, { id: 'bow', name: 'Bow' }, { id: 'cherry', name: 'Cherry' }, { id: 'heart', name: 'Heart' }, { id: 'initial', name: 'Initial' },
   { id: 'star', name: 'Star' }, { id: 'pearl', name: 'Pearl' }, { id: 'key', name: 'Vintage key' }, { id: 'horseshoe', name: 'Horseshoe' }, { id: 'butterfly', name: 'Butterfly' },
+  { id: 'love-plaque', name: 'With Love plaque' }, { id: 'star-black', name: 'Black leather star' }, { id: 'star-dots', name: 'Polka-dot star' }, { id: 'bow-enamel', name: 'Enamel bow' }, { id: 'heart-key', name: 'Gold heart and key' },
 ]
 export const MAX_CHARMS = 8
 export const manifestations = [

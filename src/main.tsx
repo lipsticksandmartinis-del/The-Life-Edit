@@ -1,8 +1,6 @@
-import '@fontsource-variable/plus-jakarta-sans'
-import '@fontsource-variable/bodoni-moda'
-import '@fontsource-variable/bodoni-moda/wght-italic.css'
-import '@fontsource-variable/caveat'
-import '@fontsource/jersey-10'
+import '@fontsource-variable/dm-sans'
+import '@fontsource-variable/playfair-display'
+import '@fontsource-variable/bodoni-moda' // the journal's initials only
 import './styles/tokens.css'
 import './styles/base.css'
 import './styles/pages.css'

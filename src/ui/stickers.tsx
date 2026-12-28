@@ -13,7 +13,7 @@ const S: Record<string, ReactNode> = {
   sparkle: <><path d="M44 10c3 24 10 32 34 36-24 4-31 12-34 36-3-24-10-32-34-36 24-4 31-12 34-36z" fill="#BFDDF7" /><path d="M78 58c1 10 4 13 14 15-10 2-13 5-14 15-1-10-4-13-14-15 10-2 13-5 14-15z" fill="#F4C4E5" /></>,
   key: <><path d="M36 50h52v12h-8v-6h-8v10h-8V56H36z" fill="#E3B04B" /><circle cx="26" cy="50" r="18" fill="#E3B04B" /><path d="M26 58c-8-6-9-12-5-13 3 0 4 2 5 4 1-2 2-4 5-4 4 1 3 7-5 13z" fill="#fff" /></>,
 }
-const label = (t: string, c: string, r: number) => <g transform={`rotate(${r} 50 50)`}><path d="M4 36l92-3-2 32-88 2z" fill={c} /><text x="50" y="58" textAnchor="middle" fontFamily="'Caveat Variable', cursive" fontSize="24" fontWeight="700" fill="#2B2730" stroke="none">{t}</text></g>
+const label = (t: string, c: string, r: number) => <g transform={`rotate(${r} 50 50)`}><path d="M4 36l92-3-2 32-88 2z" fill={c} /><text x="50" y="58" textAnchor="middle" fontFamily="'DM Sans Variable', sans-serif" fontSize="17" fontWeight="700" fill="#2B2730" stroke="none">{t}</text></g>
 Object.assign(S, { 'label-yes': label('yes, this', '#F4C4E5', -4), 'label-note': label('note to self', '#FAE9AA', 3), 'label-more': label('more of this', '#D4E5CD', -3), 'label-soon': label('coming soon', '#D2E4F6', 4), 'label-mine': label('mine', '#DCD1F4', -2) })
 const pixels: Art[] = ['heart', 'star', 'bow', 'cherry', 'cursor', 'smile', 'camera', 'flower', 'moon', 'crown']
 export const stickers = [...Object.keys(S), ...pixels.map((p) => `px-${p}`)]

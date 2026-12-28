@@ -857,7 +857,8 @@
    "companion_name",
    "companion_breaks",
    "show_quest_ideas",
-   "onboarded_at"
+   "onboarded_at",
+   "background"
   ],
   "defaults": {
    "preferred_name": "",
@@ -903,7 +904,8 @@
    "companion_name": "",
    "companion_breaks": false,
    "show_quest_ideas": true,
-   "onboarded_at": null
+   "onboarded_at": null,
+   "background": ""
   },
   "fks": [],
   "uniques": [

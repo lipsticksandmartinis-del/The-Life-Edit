@@ -1,4 +1,4 @@
-/** Character references are text-only inspirations. Titles, copy and emblems are original; edit or rename freely, the app only relies on `id`. */
+/** Titles and copy are original; edit or rename freely, the app only relies on `id`. */
 export interface Archetype { id: string; inspiration: string; keywords: string; title: string; description: string; palette: [string, string, string]; affirmation: string; habits: [string, string][]; goals: string[]; prompts: string[]; quests: string[] }
 const A = (id: string, inspiration: string, keywords: string, title: string, description: string, palette: [string, string, string], affirmation: string, habits: [string, string][], goals: string[], prompts: string[], quests: string[]): Archetype => ({ id, inspiration, keywords, title, description, palette, affirmation, habits, goals, prompts, quests })
 export const archetypes: Archetype[] = [
@@ -34,3 +34,7 @@ export const archetypes: Archetype[] = [
     [['Protect one deep hour', 'eye'], ['Mentor or be mentored', 'heart'], ['Review my numbers', 'coin'], ['Strength or stretch', 'star'], ['End the day deliberately', 'moon']], ['Negotiate one important agreement', 'Put savings and investing on a schedule'], ['What am I building that outlasts me?', 'Where do I need better counsel?', 'What does power feel like when it is quiet?'], ['Buy the good notebook and use it', 'Dine at the bar of somewhere splendid', 'Write the biography you want in ten years']),
 ]
 export const archetype = (id: string) => archetypes.find((a) => a.id === id)
+
+/** Portraits are src/assets/characters/<inspiration-in-lower-case-with-dashes>.webp, square. They are private-preview references: replace each file with authorised art, or delete it to fall back to the pixel emblem. */
+const faces = import.meta.glob<string>('../assets/characters/*.webp', { eager: true, query: '?url', import: 'default' })
+export const portrait = (a: Archetype): string | undefined => faces[`../assets/characters/${a.inspiration.toLowerCase().replace(/[^a-z]+/g, '-')}.webp`]

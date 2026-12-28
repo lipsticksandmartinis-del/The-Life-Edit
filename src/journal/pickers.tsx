@@ -1,7 +1,7 @@
 /** The same controls dress the journal in the shop and in settings. */
 import { X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
-import { archetypes, type Archetype } from '@/config/archetypes'
+import { archetypes, portrait, type Archetype } from '@/config/archetypes'
 import { charmTypes, covers, elastics, leathers, manifestations, MAX_CHARMS } from '@/config/journal'
 import type { Charm } from '@/data/types'
 import { cx, IconBtn } from '@/ui/kit'
@@ -29,11 +29,13 @@ export function ManifestPick({ value, onChange }: { value: string; onChange: (v:
 }
 const emblem: Record<string, Art> = { strategist: 'crown', 'free-spirit': 'sun', siren: 'eye', columnist: 'shoe', advocate: 'gavel', scholar: 'book', stylist: 'hanger', ruler: 'lips', reinventor: 'cup', perfectionist: 'spoon', apprentice: 'bag', editor: 'scissors', 'truth-teller': 'camera', heir: 'gem', partner: 'tower' }
 export const Emblem = ({ id, size = 40 }: { id: string; size?: number }) => <Pixel name={emblem[id] ?? 'star'} size={size} />
+/** The character's portrait, or the pixel emblem when there is no picture. */
+export const ArcArt = ({ a, size }: { a: Archetype; size: number }) => { const src = portrait(a); return <span className={cx('arc-art', src && 'photo')}>{src ? <img src={src} alt="" loading="lazy" decoding="async" /> : <Emblem id={a.id} size={size} />}</span> }
 export function ArcPick({ value, onChange }: { value: string; onChange: (id: string) => void }) {
-  return <div className="arcs" role="radiogroup" aria-label="Main character arc">{archetypes.map((a) => <button type="button" key={a.id} role="radio" aria-checked={a.id === value} className="arc" style={{ '--a': a.palette[0], '--b': a.palette[1], '--e': a.palette[2] } as React.CSSProperties} onClick={() => onChange(a.id)}><span className="arc-art"><Emblem id={a.id} size={44} /></span><b>{a.title}</b><span>{a.inspiration}</span><small>{a.keywords}</small></button>)}</div>
+  return <div className="arcs" role="radiogroup" aria-label="Main character arc">{archetypes.map((a) => <button type="button" key={a.id} role="radio" aria-checked={a.id === value} className="arc" style={{ '--a': a.palette[0], '--b': a.palette[1], '--e': a.palette[2] } as React.CSSProperties} onClick={() => onChange(a.id)}><ArcArt a={a} size={44} /><b>{a.title}</b><span>{a.inspiration}</span><small>{a.keywords}</small></button>)}</div>
 }
 export function ArcDetail({ a }: { a: Archetype }) {
-  return <div className="arc-detail" style={{ '--a': a.palette[0], '--b': a.palette[1], '--e': a.palette[2] } as React.CSSProperties}><div className="arc-top"><span className="arc-art"><Emblem id={a.id} size={52} /></span><div><h3>{a.title}</h3><p className="muted">Inspired by {a.inspiration}</p></div></div><p>{a.description}</p><p className="hand">{a.affirmation}</p>
+  return <div className="arc-detail" style={{ '--a': a.palette[0], '--b': a.palette[1], '--e': a.palette[2] } as React.CSSProperties}><div className="arc-top"><ArcArt a={a} size={52} /><div><h3>{a.title}</h3><p className="muted">Inspired by {a.inspiration}</p></div></div><p>{a.description}</p><p className="hand">{a.affirmation}</p>
     <div className="arc-cols"><div><h4>Habits to try</h4><ul>{a.habits.map(([h, i]) => <li key={h}><Pixel name={i as Art} size={16} />{h}</li>)}</ul></div><div><h4>Goals to borrow</h4><ul>{a.goals.map((g) => <li key={g}>{g}</li>)}</ul><h4>Side quests</h4><ul>{a.quests.map((g) => <li key={g}>{g}</li>)}</ul></div></div></div>
 }
 export const cxl = cx

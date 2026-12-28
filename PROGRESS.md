@@ -12,6 +12,7 @@
 - [x] Settings, companion, export with photos, account deletion
 - [x] Row level security and private storage, two accounts, all 52 tables
 - [x] Phone layout, keyboard basics, reduced motion, automated accessibility scan
+- [x] Refinement: Playfair Display and DM Sans, five photographed charms, seven wallpapers plus theme checks, character portraits
 - [x] Production build under the deployment security headers
 
 ## Built, not covered by an automated test
@@ -24,7 +25,7 @@
 
 ## Blocked: needs the owner
 - [ ] Supabase project, SMTP sender, Vercel project, domain ([steps](docs/DEPLOYMENT.md))
-- [ ] The five visual references were not in the project directory; the design follows the written brief
+- [ ] Authorised character portraits to replace the private-preview stills before launch
 - [ ] Final product name
 - [ ] Privacy policy and terms
 
