@@ -1,0 +1,33 @@
+import { useState } from 'react'
+import { useNavigate } from 'react-router'
+import { checkinPrompts } from '@/config/prompts'
+import { db, useRows } from '@/data/db'
+import type { Row } from '@/data/types'
+import { addDays, dur, fmt, fmtLong, range, startOfWeek, today } from '@/lib/dates'
+import { newEntry } from '@/shell/Shell'
+import { Btn, Card, cx, Page, Stepper, Tabs, useDebounced } from '@/ui/kit'
+import { Line } from '@/ui/charts'
+import { RoutineList } from './Habits'
+import { Mood, MoodFace, moodWords } from './Home'
+import { useProfile } from '@/auth/session'
+type W = Row<'wellbeing_days'>
+function Minutes({ id, label, value, save, max = 1440 }: { id: string; label: string; value: number | null; save: (n: number | null) => void; max?: number }) {
+  const [h, setH] = useState(value == null ? '' : String(Math.floor(value / 60))), [m, setM] = useState(value == null ? '' : String(value % 60)), go = (a: string, b: string) => { if (a === '' && b === '') return save(null); const n = (+a || 0) * 60 + (+b || 0); if (n >= 0 && n <= max) save(n) }
+  return <div className="field mins"><span>{label}</span><div><input id={id} aria-label={`${label}, hours`} type="number" min={0} max={24} value={h} onChange={(e) => { setH(e.target.value); go(e.target.value, m) }} /><small>h</small><input aria-label={`${label}, minutes`} type="number" min={0} max={59} value={m} onChange={(e) => { setM(e.target.value); go(h, e.target.value) }} /><small>min</small></div></div>
+}
+export function Wellbeing() {
+  const p = useProfile(), [day, setDay] = useState(today()), all = useRows('wellbeing_days'), r = all.find((x) => x.day === day), put = (x: Partial<W>) => void db.upsert('wellbeing_days', { day, ...x }, ['day']).catch(() => {}), slow = useDebounced(put, 500), [span, setSpan] = useState<'14' | '30' | '90'>('30'), go = useNavigate(), days = range(addDays(today(), 1 - +span), +span), thanks = useRows('journal_entries').filter((e) => e.kind === 'gratitude').sort((a, b) => b.day.localeCompare(a.day))
+  const [metric, setMetric] = useState<'mood' | 'energy' | 'sleep_minutes' | 'movement_minutes' | 'screen_minutes'>('mood'), pts = days.map((d) => ({ key: d, label: fmt(d), value: all.find((x) => x.day === d)?.[metric] ?? null })), any = pts.some((x) => x.value != null), hours = metric.endsWith('minutes')
+  return <Page title="Wellbeing" note="Notice, do not judge. Skip anything you like." tables={['wellbeing_days', 'routine_items', 'routine_logs', 'journal_entries', 'weekly_checkins']} action={<Stepper label="day" onPrev={() => setDay(addDays(day, -1))} onNext={() => day < today() && setDay(addDays(day, 1))} onToday={day === today() ? undefined : () => setDay(today())}>{fmtLong(day)}</Stepper>}>
+    <div className="cols-3"><Mood day={day} />
+      <Card key={day} color="lilac" art="moon" title="The day in numbers"><div className="form tight"><Minutes id="sl" label="Sleep" value={r?.sleep_minutes ?? null} save={(n) => slow({ sleep_minutes: n })} /><div className="field"><span>Sleep felt</span><div className="pips" role="radiogroup" aria-label="Sleep quality">{['Broken', 'Light', 'Fine', 'Good', 'Deep'].map((q, i) => <button type="button" key={q} role="radio" aria-checked={r?.sleep_quality === i + 1} onClick={() => put({ sleep_quality: r?.sleep_quality === i + 1 ? null : i + 1 })}>{q}</button>)}</div></div><Minutes id="mv" label="Movement" value={r?.movement_minutes ?? null} save={(n) => slow({ movement_minutes: n })} /><div className="field"><label htmlFor="mk">What kind?</label><input id="mk" maxLength={100} placeholder="A walk, pilates, dancing" defaultValue={r?.movement_kind} onChange={(e) => slow({ movement_kind: e.target.value })} /></div><Minutes id="sc" label="Screen time" value={r?.screen_minutes ?? null} save={(n) => slow({ screen_minutes: n })} /></div></Card>
+      <RoutineList routine="selfcare" day={day} title="Self-care" color="pink" art="flower" /></div>
+    <Card shape="window" color="blue" art="eye" title="Patterns" action={<Tabs label="Range" value={span} onChange={setSpan} options={[['14', '2 weeks'], ['30', '30 days'], ['90', '3 months']]} />}><Tabs label="Measure" value={metric} onChange={setMetric} options={[['mood', 'Mood'], ['energy', 'Energy'], ['sleep_minutes', 'Sleep'], ['movement_minutes', 'Movement'], ['screen_minutes', 'Screen time']]} />{any ? <Line title={metric} data={pts} color={{ mood: 'pink', energy: 'yellow', sleep_minutes: 'lilac', movement_minutes: 'green', screen_minutes: 'blue' }[metric]} min={hours ? 0 : 1} max={hours ? undefined : 5} format={(n) => (hours ? (n % 60 && n < 60 ? `${Math.round(n)}m` : `${Math.round((n / 60) * 10) / 10}h`) : String(n))} /> : <p className="muted">Nothing logged in this stretch yet.</p>}
+      <div className="mood-row" aria-label="Mood by day">{range(addDays(today(), -13), 14).map((d) => { const m = all.find((x) => x.day === d)?.mood; return <button type="button" key={d} onClick={() => setDay(d)} aria-label={`${fmt(d)}: ${m ? moodWords[m - 1] : 'not logged'}`} className={cx(d === day && 'sel')}>{m ? <MoodFace n={m} size={28} /> : <i />}<small>{+d.slice(8)}</small></button> })}</div></Card>
+    <div className="cols-2"><Checkin key={startOfWeek(day, p.week_starts_on)} week={startOfWeek(day, p.week_starts_on)} /><Card shape="note" color="yellow" art="heart" title="Gratitude log" action={<Btn className="sm" onClick={() => void newEntry(go, { kind: 'gratitude' })}>Add</Btn>}>{thanks.length ? <ul className="rows">{thanks.slice(0, 5).map((e) => <li key={e.id}><button type="button" className="entry-line" onClick={() => void go(`/memoir/journal?open=${e.id}`)}><span className="hand">{e.body.slice(0, 140) || e.title || 'Not written yet'}</span><small>{fmt(e.day)}</small></button></li>)}</ul> : <p className="muted small">Gratitude entries live in your journal and show here too.</p>}</Card></div></Page>
+}
+function Checkin({ week }: { week: string }) {
+  const r = useRows('weekly_checkins').find((x) => x.week_start === week), a = (r?.answers ?? {}) as Record<string, string>, [v, setV] = useState<Record<string, string>>({}), m = { ...a, ...v }, save = useDebounced((x: Record<string, string>) => void db.upsert('weekly_checkins', { week_start: week, answers: x }, ['week_start']).catch(() => {}), 700)
+  return <Card shape="note" color="peach" art="cup" title={`Check-in, week of ${fmt(week)}`}><div className="form">{checkinPrompts.map((q) => <div className="field" key={q.id}><label htmlFor={`ci-${q.id}`}>{q.q}</label><textarea id={`ci-${q.id}`} className="hand" rows={2} value={m[q.id] ?? ''} onChange={(e) => { const n = { ...m, [q.id]: e.target.value }; setV(n); save(n) }} /></div>)}</div></Card>
+}
+export { dur }

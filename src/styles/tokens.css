@@ -1,0 +1,34 @@
+/* Purpose colours: pink goals, green habits, lilac projects, yellow notes, blue calendar, peach wellbeing.
+   --x is a surface, --x-d is the mark (bars, rings, dots; at least 3:1 on milk). Mark order pink/green/lilac/yellow/blue/peach is checked for colour-blind separation. */
+:root, [data-theme=dollhouse] {
+  --ink: #27252C; --ink-2: #625D6B; --line: #27252C22; --rule: #27252C;
+  --bg: #FBF1F6; --check: #F4C4E555; --side: #FFFBF7; --paper: #FFFDFA; --well: #F8F6F0;
+  --pink: #F4C4E5; --green: #D4E5CD; --lilac: #DCD1F4; --yellow: #FAE9AA; --blue: #D2E4F6; --peach: #F5CDBD; --milk: #F8F6F0;
+  --pink-d: #D9468F; --green-d: #3F9152; --lilac-d: #7C5CC9; --yellow-d: #BC8000; --blue-d: #3E84C6; --peach-d: #D4602F; --milk-d: #7A7480;
+  --accent: #C22F78; --on-accent: #fff; --bar: #F4C4E5; --bad: #B3261E;
+}
+[data-theme=matcha] {
+  --bg: #F2F5E7; --check: #C5D8A855; --side: #FCFCF3; --paper: #FFFEF8; --well: #F4F4E6;
+  --pink: #F3D3D0; --green: #C9DDB2; --lilac: #DDE0C4; --yellow: #F7E7A6; --blue: #CFE3DA; --peach: #F2D6B6; --milk: #F6F4E6;
+  --pink-d: #C4557C; --green-d: #4F8A3A; --lilac-d: #7565BE; --yellow-d: #B07C0A; --blue-d: #2F84B8; --peach-d: #C4602F; --accent: #3F6B2A; --bar: #C9DDB2; --ink: #25291F; --ink-2: #5A6150; --line: #25291F22; --rule: #25291F;
+}
+[data-theme=sunday] {
+  --bg: #F7EFEC; --check: #E3C5C655; --side: #FDFAF7; --paper: #FFFDFB; --well: #F5EFEA;
+  --pink: #E9C6CB; --green: #D6DCC8; --lilac: #D9CFDF; --yellow: #F0E1BC; --blue: #D3DBE3; --peach: #EBCDBB; --milk: #F4EEE8;
+  --pink-d: #C25F86; --green-d: #5D8A4C; --lilac-d: #8167B0; --yellow-d: #AE7F22; --blue-d: #4682BC; --peach-d: #BC6440; --accent: #8E3F5C; --bar: #E9C6CB; --ink: #2E2729; --ink-2: #5F5356; --line: #2E272922; --rule: #2E2729;
+}
+[data-theme=main] {
+  --bg: #FFFAF3; --check: #D9F24A40; --side: #FFFFFF; --paper: #FFFFFF; --well: #F9F7F1;
+  --pink: #FF9FD0; --green: #D5F25A; --lilac: #E3CBFF; --yellow: #FFE86B; --blue: #BFE3FF; --peach: #FFC2A1; --milk: #FFFFFF;
+  --pink-d: #E0218A; --green-d: #4F9410; --lilac-d: #8A4FD0; --yellow-d: #BC8000; --blue-d: #2580C6; --peach-d: #DF5A1E; --accent: #D0137A; --bar: #D5F25A; --ink: #1F1C22; --ink-2: #524C58; --line: #1F1C2226; --rule: #1F1C22;
+}
+[data-theme=cloud] {
+  --bg: #EEF4FB; --check: #C2DAF255; --side: #FBFDFF; --paper: #FFFFFF; --well: #F1F6FB;
+  --pink: #F6D2E4; --green: #CFE7DE; --lilac: #D8D2F5; --yellow: #F8EEC0; --blue: #C6DFF7; --peach: #F8D9CF; --milk: #F6F9FC;
+  --pink-d: #C9579F; --green-d: #2F9264; --lilac-d: #7A66CC; --yellow-d: #B07C14; --blue-d: #3A7FCF; --peach-d: #C9643F; --accent: #4A57B8; --bar: #C6DFF7; --ink: #232838; --ink-2: #586078; --line: #23283822; --rule: #232838;
+}
+[data-theme=mono] {
+  --bg: #F1F0EC; --check: #C9C7C255; --side: #FBFAF7; --paper: #FFFFFF; --well: #F4F3EF;
+  --pink: #E4E2DD; --green: #D5D4D0; --lilac: #ECEBE7; --yellow: #F3F0E4; --blue: #DDDDDC; --peach: #E9E5DE; --milk: #FAF9F5;
+  --pink-d: #1C1B1D; --green-d: #55535A; --lilac-d: #7C7A80; --yellow-d: #3B393D; --blue-d: #68666C; --peach-d: #8A878D; --accent: #1C1B1D; --bar: #1C1B1D; --ink: #1C1B1D; --ink-2: #5E5C62; --line: #1C1B1D22; --rule: #1C1B1D;
+}

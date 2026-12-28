@@ -1,0 +1,46 @@
+import { closestCorners, DndContext, DragOverlay, useDraggable, useDroppable, type DragEndEvent } from '@dnd-kit/core'
+import { Archive, ArrowLeft, ArrowRight, Plus, Settings2 } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
+import { Link, useNavigate, useParams } from 'react-router'
+import { db, peek, useRows } from '@/data/db'
+import { editTask, newTask, setStatus, toggleTask } from '@/data/tasks'
+import type { Project, Task } from '@/data/types'
+import { diff, fmt, relDay, today } from '@/lib/dates'
+import { byOrder } from '@/lib/recurrence'
+import { between, pct } from '@/lib/layout'
+import { Bar, Btn, Card, cx, Empty, IconBtn, Page, Tabs, Tick, tint, useDebounced } from '@/ui/kit'
+import { edit, nextSort } from '@/ui/editor'
+import { Pixel } from '@/ui/pixel'
+import { useDragSensors } from '@/ui/sort'
+import { toast } from '@/ui/toast'
+import { useAdd, useOpen } from './Today'
+const stats = (p: Project, tasks: Task[]) => { const t = tasks.filter((x) => x.project_id === p.id && !x.skipped), d = t.filter((x) => x.status === 'done').length; return { n: t.length, d, v: pct(d, t.length) } }
+export const editProject = (row?: Project | null, defaults = {}, saved?: (p: Project) => void) => edit<'projects'>({ table: 'projects', noun: 'project', row, defaults: { color: 'lilac', sort: nextSort('projects'), ...defaults }, saved, fields: [{ name: 'name', label: 'Project name', required: true }, { name: 'description', label: 'What is it for?', type: 'area' }, { name: 'deadline', label: 'Deadline', type: 'date', half: true }, { name: 'color', label: 'Colour', type: 'color' }], remove: row ? async () => { await db.remove('projects', row.id); history.replaceState(null, '', '/agenda/projects'); dispatchEvent(new PopStateEvent('popstate')) } : false })
+export function Projects() {
+  const all = [...useRows('projects')].sort((a, b) => a.sort - b.sort), tasks = useRows('tasks'), [tab, setTab] = useState<'active' | 'archived'>('active'), go = useNavigate(), l = all.filter((p) => p.status === tab), mk = () => editProject(null, {}, (p) => void go(`/agenda/projects/${p.id}`)); useAdd(mk)
+  return <Page title="Projects" tables={['projects', 'tasks']} action={<><Tabs label="Show" value={tab} onChange={setTab} options={[['active', 'Active'], ['archived', 'Archived']]} /><Btn kind="main" onClick={mk}><Plus size={16} />Project</Btn></>}>
+    {l.length ? <div className="folders">{l.map((p) => { const s = stats(p, tasks); return <Link key={p.id} to={`/agenda/projects/${p.id}`} className="folder-card" style={tint(p.color)}><span className="ftab"><Pixel name="folder" size={16} />{s.n} task{s.n === 1 ? '' : 's'}</span><div><h2>{p.name}</h2>{p.description && <p>{p.description}</p>}<span className="row between"><small>{p.deadline ? `Due ${fmt(p.deadline)}` : 'No deadline'}</small><b>{s.v}%</b></span><Bar value={s.v} color={p.color} label={`${p.name} progress`} /></div></Link> })}</div>
+      : <Empty art="folder" title={tab === 'active' ? 'No projects yet' : 'Nothing archived'} text={tab === 'active' ? 'A project is a board for anything with more than a couple of steps.' : undefined} action={tab === 'active' ? <Btn kind="main" onClick={mk}>Start a project</Btn> : undefined} />}</Page>
+}
+const cols: [string, string][] = [['todo', 'To do'], ['doing', 'In progress'], ['done', 'Completed']]
+function Column({ id, name, n, color, children }: { id: string; name: string; n: number; color: string; children: ReactNode }) { const { setNodeRef, isOver } = useDroppable({ id: `col:${id}` }); return <section ref={setNodeRef} className={cx('kcol', isOver && 'over')} style={tint(color)}><header><h2>{name}</h2><span>{n}</span></header>{children}</section> }
+function KCard({ t, move }: { t: Task; move: (t: Task, to: string) => void }) {
+  const drag = useDraggable({ id: t.id }), drop = useDroppable({ id: t.id }), i = cols.findIndex((c) => c[0] === t.status), late = t.due_date && t.status !== 'done' && t.due_date < today()
+  return <article ref={(n) => { drag.setNodeRef(n); drop.setNodeRef(n) }} className={cx('kcard', drag.isDragging && 'ghosted', drop.isOver && 'before', t.status === 'done' && 'done')} {...drag.listeners}><Tick on={t.status === 'done'} label={`Complete ${t.title}`} onChange={() => void toggleTask(t)} /><button type="button" className="task-main" {...drag.attributes} onClick={() => editTask(t)}><span className="task-title">{t.title}</span><span className="task-meta">{t.due_date && <span className={cx(late && 'late-txt')}>{relDay(t.due_date)}</span>}{t.priority === 3 && <span className="pri high">High</span>}</span></button><span className="kmove">{i > 0 && <IconBtn className="sm" label={`Move ${t.title} to ${cols[i - 1][1]}`} onClick={() => move(t, cols[i - 1][0])}><ArrowLeft size={13} /></IconBtn>}{i < 2 && <IconBtn className="sm" label={`Move ${t.title} to ${cols[i + 1][1]}`} onClick={() => move(t, cols[i + 1][0])}><ArrowRight size={13} /></IconBtn>}</span></article>
+}
+export function Board() {
+  const { id } = useParams(), p = useRows('projects').find((x) => x.id === id), tasks = useRows('tasks').filter((t) => t.project_id === id && !t.skipped).sort(byOrder), series = useRows('task_series').filter((s) => s.project_id === id), [act, setAct] = useState<string | null>(null), sensors = useDragSensors(), [notes, setNotes] = useState<string | null>(null), save = useDebounced((n: string) => void db.update('projects', id!, { notes: n }).catch(() => {}), 700)
+  useOpen('tasks', editTask)
+  const move = (t: Task, to: string) => void setStatus(t, to).catch(() => {})
+  const end = ({ active, over }: DragEndEvent) => { setAct(null); const t = peek('tasks').find((x) => x.id === active.id); if (!t || !over || over.id === active.id) return; const o = String(over.id), target = tasks.find((x) => x.id === o), to = target ? target.status : o.slice(4), l = tasks.filter((x) => x.status === to && x.id !== t.id), i = target ? l.findIndex((x) => x.id === target.id) : l.length; void db.update('tasks', t.id, { status: to, completed_at: to === 'done' ? (t.completed_at ?? new Date().toISOString()) : null, sort: between(l[i - 1]?.sort, l[i]?.sort) }).catch(() => {}) }
+  const d = tasks.filter((t) => t.status === 'done').length, v = pct(d, tasks.length)
+  return <Page title={p?.name ?? 'Project'} note={p?.description} tables={['projects', 'tasks']} action={p && <><Link to="/agenda/projects" className="btn plain">All projects</Link><IconBtn label={p.status === 'active' ? 'Archive project' : 'Restore project'} onClick={() => { void db.update('projects', p.id, { status: p.status === 'active' ? 'archived' : 'active' }).then(() => toast(p.status === 'active' ? 'Project archived' : 'Project restored')).catch(() => {}) }}><Archive size={17} /></IconBtn><IconBtn label="Edit project" onClick={() => editProject(p)}><Settings2 size={17} /></IconBtn><Btn kind="main" onClick={() => newTask({ project_id: p.id, due_date: null })}><Plus size={16} />Task</Btn></>}>
+    {!p ? <Empty art="folder" title="This project is gone" text="It may have been deleted on another device." action={<Link className="btn main" to="/agenda/projects">All projects</Link>} /> : <>
+      <div className="proj-strip" style={tint(p.color)}><Bar value={v} color={p.color} label="Project progress" /><b>{v}%</b><span>{d} of {tasks.length} done</span>{p.deadline && <span>{diff(p.deadline, today()) >= 0 ? `${diff(p.deadline, today())} days to ${fmt(p.deadline)}` : `Was due ${fmt(p.deadline)}`}</span>}</div>
+      <DndContext sensors={sensors} collisionDetection={closestCorners} onDragStart={(e) => setAct(String(e.active.id))} onDragCancel={() => setAct(null)} onDragEnd={end}><div className="kanban">{cols.map(([k, n], i) => { const l = tasks.filter((t) => t.status === k); return <Column key={k} id={k} name={n} n={l.length} color={['lilac', 'blue', 'green'][i]}>{l.map((t) => <KCard key={t.id} t={t} move={move} />)}<AddLine project={p.id} status={k} /></Column> })}</div><DragOverlay>{act && <article className="kcard lifted"><span className="task-title">{tasks.find((t) => t.id === act)?.title}</span></article>}</DragOverlay></DndContext>
+      {series.length > 0 && <p className="muted small">{series.length} repeating task{series.length > 1 ? 's' : ''} from this project appear{series.length > 1 ? '' : 's'} in Today. A day joins this board once you complete or change it.</p>}
+      <Card shape="note" color="yellow" title="Project notes" art="pen"><textarea rows={7} aria-label="Project notes" placeholder="Links, decisions, half-formed thoughts" value={notes ?? p.notes} onChange={(e) => { setNotes(e.target.value); save(e.target.value) }} /></Card></>}</Page>
+}
+function AddLine({ project, status }: { project: string; status: string }) {
+  const [v, setV] = useState(''); return <form className="quick-line" onSubmit={(e) => { e.preventDefault(); const title = v.trim(); if (!title) return; setV(''); void db.insert('tasks', { title: title.slice(0, 300), project_id: project, status, completed_at: status === 'done' ? new Date().toISOString() : null, sort: nextSort('tasks') }).catch(() => setV(title)) }}><input aria-label="New task in this column" placeholder="Add a task" maxLength={300} value={v} onChange={(e) => setV(e.target.value)} /></form>
+}

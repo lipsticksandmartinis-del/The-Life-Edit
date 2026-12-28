@@ -1,0 +1,1510 @@
+{
+ "audit_scores": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "audit_id",
+   "label",
+   "score",
+   "sort"
+  ],
+  "defaults": {
+   "sort": 0
+  },
+  "fks": [
+   [
+    "audit_id",
+    "audits",
+    "cascade"
+   ]
+  ],
+  "uniques": [
+   [
+    "audit_id",
+    "label"
+   ]
+  ]
+ },
+ "audits": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "month",
+   "reflection",
+   "actions"
+  ],
+  "defaults": {
+   "reflection": "",
+   "actions": ""
+  },
+  "fks": [],
+  "uniques": [
+   [
+    "month"
+   ]
+  ]
+ },
+ "bills": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "name",
+   "amount",
+   "due_on",
+   "paid_on",
+   "transaction_id"
+  ],
+  "defaults": {
+   "paid_on": null,
+   "transaction_id": null
+  },
+  "fks": [
+   [
+    "transaction_id",
+    "transactions",
+    "null"
+   ]
+  ],
+  "uniques": []
+ },
+ "board_items": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "board_id",
+   "kind",
+   "x",
+   "y",
+   "w",
+   "h",
+   "rotation",
+   "z",
+   "content",
+   "color",
+   "media_id"
+  ],
+  "defaults": {
+   "x": 10,
+   "y": 10,
+   "w": 20,
+   "h": 20,
+   "rotation": 0,
+   "z": 0,
+   "content": "",
+   "color": "",
+   "media_id": null
+  },
+  "fks": [
+   [
+    "board_id",
+    "boards",
+    "cascade"
+   ],
+   [
+    "media_id",
+    "media",
+    "cascade"
+   ]
+  ],
+  "uniques": []
+ },
+ "boards": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "title",
+   "background",
+   "sort"
+  ],
+  "defaults": {
+   "title": "My vision",
+   "background": "milk",
+   "sort": 0
+  },
+  "fks": [],
+  "uniques": []
+ },
+ "books": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "title",
+   "author",
+   "status",
+   "pages",
+   "current_page",
+   "rating",
+   "review",
+   "media_id",
+   "color",
+   "recommend",
+   "finished_on"
+  ],
+  "defaults": {
+   "author": "",
+   "status": "want",
+   "pages": null,
+   "current_page": 0,
+   "rating": null,
+   "review": "",
+   "media_id": null,
+   "color": "pink",
+   "recommend": false,
+   "finished_on": null
+  },
+  "fks": [
+   [
+    "media_id",
+    "media",
+    "null"
+   ]
+  ],
+  "uniques": []
+ },
+ "budgets": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "month",
+   "category_id",
+   "amount"
+  ],
+  "defaults": {
+   "category_id": null
+  },
+  "fks": [
+   [
+    "category_id",
+    "categories",
+    "cascade"
+   ]
+  ],
+  "uniques": [
+   [
+    "category_id",
+    "month"
+   ]
+  ]
+ },
+ "categories": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "kind",
+   "name",
+   "color",
+   "sort",
+   "archived"
+  ],
+  "defaults": {
+   "color": "pink",
+   "sort": 0,
+   "archived": false
+  },
+  "fks": [],
+  "uniques": [
+   [
+    "kind",
+    "name"
+   ]
+  ]
+ },
+ "daily_priorities": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "day",
+   "slot",
+   "task_id"
+  ],
+  "defaults": {},
+  "fks": [
+   [
+    "task_id",
+    "tasks",
+    "cascade"
+   ]
+  ],
+  "uniques": [
+   [
+    "day",
+    "slot"
+   ],
+   [
+    "day",
+    "task_id"
+   ]
+  ]
+ },
+ "events": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "title",
+   "description",
+   "location",
+   "kind",
+   "color",
+   "all_day",
+   "starts_on",
+   "start_time",
+   "ends_on",
+   "end_time",
+   "yearly",
+   "countdown"
+  ],
+  "defaults": {
+   "description": "",
+   "location": "",
+   "kind": "event",
+   "color": "blue",
+   "all_day": false,
+   "start_time": null,
+   "end_time": null,
+   "yearly": false,
+   "countdown": false
+  },
+  "fks": [],
+  "uniques": []
+ },
+ "evidence": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "title",
+   "body",
+   "day",
+   "category_id",
+   "media_id"
+  ],
+  "defaults": {
+   "body": "",
+   "category_id": null,
+   "media_id": null
+  },
+  "fks": [
+   [
+    "category_id",
+    "categories",
+    "null"
+   ],
+   [
+    "media_id",
+    "media",
+    "null"
+   ]
+  ],
+  "uniques": []
+ },
+ "experiences": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "title",
+   "description",
+   "category_id",
+   "place",
+   "planned_on",
+   "done_on",
+   "reflection",
+   "media_id"
+  ],
+  "defaults": {
+   "description": "",
+   "category_id": null,
+   "place": "",
+   "planned_on": null,
+   "done_on": null,
+   "reflection": "",
+   "media_id": null
+  },
+  "fks": [
+   [
+    "category_id",
+    "categories",
+    "null"
+   ],
+   [
+    "media_id",
+    "media",
+    "null"
+   ]
+  ],
+  "uniques": []
+ },
+ "finance_reflections": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "month",
+   "answers"
+  ],
+  "defaults": {
+   "answers": {}
+  },
+  "fks": [],
+  "uniques": [
+   [
+    "month"
+   ]
+  ]
+ },
+ "focus_sessions": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "kind",
+   "day",
+   "started_at",
+   "seconds",
+   "planned_seconds",
+   "task_id"
+  ],
+  "defaults": {
+   "kind": "focus",
+   "task_id": null
+  },
+  "fks": [
+   [
+    "task_id",
+    "tasks",
+    "null"
+   ]
+  ],
+  "uniques": []
+ },
+ "goals": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "title",
+   "description",
+   "why",
+   "category_id",
+   "kind",
+   "target_date",
+   "progress_mode",
+   "manual_progress",
+   "status",
+   "completed_on",
+   "sort"
+  ],
+  "defaults": {
+   "description": "",
+   "why": "",
+   "category_id": null,
+   "kind": "goal",
+   "target_date": null,
+   "progress_mode": "manual",
+   "manual_progress": 0,
+   "status": "active",
+   "completed_on": null,
+   "sort": 0
+  },
+  "fks": [
+   [
+    "category_id",
+    "categories",
+    "null"
+   ]
+  ],
+  "uniques": []
+ },
+ "habit_logs": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "habit_id",
+   "day"
+  ],
+  "defaults": {},
+  "fks": [
+   [
+    "habit_id",
+    "habits",
+    "cascade"
+   ]
+  ],
+  "uniques": [
+   [
+    "day",
+    "habit_id"
+   ]
+  ]
+ },
+ "habit_pauses": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "habit_id",
+   "from_day",
+   "to_day"
+  ],
+  "defaults": {
+   "to_day": null
+  },
+  "fks": [
+   [
+    "habit_id",
+    "habits",
+    "cascade"
+   ]
+  ],
+  "uniques": []
+ },
+ "habits": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "name",
+   "icon",
+   "color",
+   "weekdays",
+   "starts_on",
+   "status",
+   "sort"
+  ],
+  "defaults": {
+   "icon": "heart",
+   "color": "green",
+   "weekdays": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "starts_on": "@today",
+   "status": "active",
+   "sort": 0
+  },
+  "fks": [],
+  "uniques": []
+ },
+ "ideas": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "title",
+   "body",
+   "category_id",
+   "status",
+   "task_id",
+   "project_id"
+  ],
+  "defaults": {
+   "body": "",
+   "category_id": null,
+   "status": "inbox",
+   "task_id": null,
+   "project_id": null
+  },
+  "fks": [
+   [
+    "category_id",
+    "categories",
+    "null"
+   ],
+   [
+    "task_id",
+    "tasks",
+    "null"
+   ],
+   [
+    "project_id",
+    "projects",
+    "null"
+   ]
+  ],
+  "uniques": []
+ },
+ "journal_entries": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "title",
+   "body",
+   "day",
+   "kind",
+   "prompt"
+  ],
+  "defaults": {
+   "title": "",
+   "body": "",
+   "kind": "free",
+   "prompt": ""
+  },
+  "fks": [],
+  "uniques": []
+ },
+ "learning": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "title",
+   "notes",
+   "color",
+   "status",
+   "progress_mode",
+   "manual_progress",
+   "completed_on"
+  ],
+  "defaults": {
+   "notes": "",
+   "color": "lilac",
+   "status": "learning",
+   "progress_mode": "manual",
+   "manual_progress": 0,
+   "completed_on": null
+  },
+  "fks": [],
+  "uniques": []
+ },
+ "learning_resources": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "learning_id",
+   "title",
+   "url",
+   "done"
+  ],
+  "defaults": {
+   "url": "",
+   "done": false
+  },
+  "fks": [
+   [
+    "learning_id",
+    "learning",
+    "cascade"
+   ]
+  ],
+  "uniques": []
+ },
+ "letters": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "title",
+   "body",
+   "kind",
+   "written_on",
+   "opens_on",
+   "sealed_at",
+   "opened_at",
+   "seal"
+  ],
+  "defaults": {
+   "title": "",
+   "body": "",
+   "kind": "future",
+   "sealed_at": null,
+   "opened_at": null,
+   "seal": "heart"
+  },
+  "fks": [],
+  "uniques": []
+ },
+ "media": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "path",
+   "mime",
+   "bytes",
+   "width",
+   "height",
+   "alt"
+  ],
+  "defaults": {
+   "mime": "image/webp",
+   "bytes": 0,
+   "width": 0,
+   "height": 0,
+   "alt": ""
+  },
+  "fks": [],
+  "uniques": [
+   [
+    "path"
+   ]
+  ]
+ },
+ "media_links": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "media_id",
+   "journal_entry_id",
+   "memory_id",
+   "sort"
+  ],
+  "defaults": {
+   "journal_entry_id": null,
+   "memory_id": null,
+   "sort": 0
+  },
+  "fks": [
+   [
+    "media_id",
+    "media",
+    "cascade"
+   ],
+   [
+    "journal_entry_id",
+    "journal_entries",
+    "cascade"
+   ],
+   [
+    "memory_id",
+    "memories",
+    "cascade"
+   ]
+  ],
+  "uniques": []
+ },
+ "memories": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "caption",
+   "day",
+   "location",
+   "category_id",
+   "reflection"
+  ],
+  "defaults": {
+   "location": "",
+   "category_id": null,
+   "reflection": ""
+  },
+  "fks": [
+   [
+    "category_id",
+    "categories",
+    "null"
+   ]
+  ],
+  "uniques": []
+ },
+ "milestones": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "goal_id",
+   "learning_id",
+   "title",
+   "done",
+   "sort"
+  ],
+  "defaults": {
+   "goal_id": null,
+   "learning_id": null,
+   "done": false,
+   "sort": 0
+  },
+  "fks": [
+   [
+    "goal_id",
+    "goals",
+    "cascade"
+   ],
+   [
+    "learning_id",
+    "learning",
+    "cascade"
+   ]
+  ],
+  "uniques": []
+ },
+ "no_buy": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "title",
+   "rules",
+   "starts_on",
+   "ends_on",
+   "archived"
+  ],
+  "defaults": {
+   "rules": "",
+   "archived": false
+  },
+  "fks": [],
+  "uniques": []
+ },
+ "no_buy_logs": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "no_buy_id",
+   "day",
+   "kept",
+   "note"
+  ],
+  "defaults": {
+   "note": ""
+  },
+  "fks": [
+   [
+    "no_buy_id",
+    "no_buy",
+    "cascade"
+   ]
+  ],
+  "uniques": [
+   [
+    "day",
+    "no_buy_id"
+   ]
+  ]
+ },
+ "profiles": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "preferred_name",
+   "initials",
+   "personal_title",
+   "manifestation",
+   "manifesto",
+   "cover",
+   "cover_color",
+   "elastic",
+   "charms",
+   "archetype",
+   "theme",
+   "notebooks",
+   "widgets",
+   "nav_collapsed",
+   "currency",
+   "locale",
+   "week_starts_on",
+   "hour12",
+   "day_starts_at",
+   "reminders_on",
+   "browser_notifications",
+   "default_reminder",
+   "focus_minutes",
+   "short_break",
+   "long_break",
+   "long_every",
+   "companion",
+   "companion_name",
+   "companion_breaks",
+   "show_quest_ideas",
+   "onboarded_at"
+  ],
+  "defaults": {
+   "preferred_name": "",
+   "initials": "",
+   "personal_title": "",
+   "manifestation": "",
+   "manifesto": "",
+   "cover": "leopard",
+   "cover_color": "cherry",
+   "elastic": "burgundy",
+   "charms": [],
+   "archetype": "",
+   "theme": "dollhouse",
+   "notebooks": [
+    {
+     "name": "The Agenda",
+     "color": "blue"
+    },
+    {
+     "name": "The Blueprint",
+     "color": "lilac"
+    },
+    {
+     "name": "The Memoir",
+     "color": "pink"
+    }
+   ],
+   "widgets": [],
+   "nav_collapsed": [],
+   "currency": "USD",
+   "locale": "en-US",
+   "week_starts_on": 1,
+   "hour12": true,
+   "day_starts_at": 7,
+   "reminders_on": true,
+   "browser_notifications": false,
+   "default_reminder": 10,
+   "focus_minutes": 25,
+   "short_break": 5,
+   "long_break": 15,
+   "long_every": 4,
+   "companion": "",
+   "companion_name": "",
+   "companion_breaks": false,
+   "show_quest_ideas": true,
+   "onboarded_at": null
+  },
+  "fks": [],
+  "uniques": [
+   []
+  ]
+ },
+ "projects": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "name",
+   "description",
+   "notes",
+   "color",
+   "deadline",
+   "status",
+   "sort"
+  ],
+  "defaults": {
+   "description": "",
+   "notes": "",
+   "color": "lilac",
+   "deadline": null,
+   "status": "active",
+   "sort": 0
+  },
+  "fks": [],
+  "uniques": []
+ },
+ "quests": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "title",
+   "suggestion",
+   "status",
+   "scheduled_on",
+   "done_on",
+   "reflection",
+   "memory_id"
+  ],
+  "defaults": {
+   "suggestion": "",
+   "status": "active",
+   "scheduled_on": null,
+   "done_on": null,
+   "reflection": "",
+   "memory_id": null
+  },
+  "fks": [
+   [
+    "memory_id",
+    "memories",
+    "null"
+   ]
+  ],
+  "uniques": []
+ },
+ "quotes": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "body",
+   "author",
+   "kind",
+   "favourite"
+  ],
+  "defaults": {
+   "author": "",
+   "kind": "quote",
+   "favourite": false
+  },
+  "fks": [],
+  "uniques": []
+ },
+ "reading_challenges": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "year",
+   "target"
+  ],
+  "defaults": {},
+  "fks": [],
+  "uniques": [
+   [
+    "year"
+   ]
+  ]
+ },
+ "reminders": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "task_id",
+   "series_id",
+   "event_id",
+   "minutes_before",
+   "dismissed_for",
+   "notified_for"
+  ],
+  "defaults": {
+   "task_id": null,
+   "series_id": null,
+   "event_id": null,
+   "minutes_before": 10,
+   "dismissed_for": null,
+   "notified_for": null
+  },
+  "fks": [
+   [
+    "task_id",
+    "tasks",
+    "cascade"
+   ],
+   [
+    "series_id",
+    "task_series",
+    "cascade"
+   ],
+   [
+    "event_id",
+    "events",
+    "cascade"
+   ]
+  ],
+  "uniques": []
+ },
+ "routine_items": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "routine",
+   "title",
+   "sort",
+   "archived"
+  ],
+  "defaults": {
+   "sort": 0,
+   "archived": false
+  },
+  "fks": [],
+  "uniques": []
+ },
+ "routine_logs": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "item_id",
+   "day"
+  ],
+  "defaults": {},
+  "fks": [
+   [
+    "item_id",
+    "routine_items",
+    "cascade"
+   ]
+  ],
+  "uniques": [
+   [
+    "day",
+    "item_id"
+   ]
+  ]
+ },
+ "savings_entries": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "savings_id",
+   "amount",
+   "day",
+   "note"
+  ],
+  "defaults": {
+   "note": ""
+  },
+  "fks": [
+   [
+    "savings_id",
+    "savings_goals",
+    "cascade"
+   ]
+  ],
+  "uniques": []
+ },
+ "savings_goals": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "name",
+   "target",
+   "target_date",
+   "color"
+  ],
+  "defaults": {
+   "target_date": null,
+   "color": "green"
+  },
+  "fks": [],
+  "uniques": []
+ },
+ "songs": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "month",
+   "title",
+   "artist",
+   "url",
+   "note"
+  ],
+  "defaults": {
+   "artist": "",
+   "url": "",
+   "note": ""
+  },
+  "fks": [],
+  "uniques": [
+   [
+    "month"
+   ]
+  ]
+ },
+ "sticker_placements": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "surface",
+   "sticker",
+   "x",
+   "y",
+   "rotation",
+   "scale"
+  ],
+  "defaults": {
+   "rotation": 0,
+   "scale": 1
+  },
+  "fks": [],
+  "uniques": []
+ },
+ "sticky_notes": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "body",
+   "color",
+   "sort"
+  ],
+  "defaults": {
+   "body": "",
+   "color": "yellow",
+   "sort": 0
+  },
+  "fks": [],
+  "uniques": []
+ },
+ "subscriptions": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "name",
+   "amount",
+   "cycle",
+   "anchor",
+   "status",
+   "color"
+  ],
+  "defaults": {
+   "cycle": "monthly",
+   "status": "active",
+   "color": "lilac"
+  },
+  "fks": [],
+  "uniques": []
+ },
+ "task_series": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "title",
+   "description",
+   "category_id",
+   "project_id",
+   "color",
+   "priority",
+   "due_time",
+   "unit",
+   "every",
+   "weekdays",
+   "starts_on",
+   "ends_on"
+  ],
+  "defaults": {
+   "description": "",
+   "category_id": null,
+   "project_id": null,
+   "color": "",
+   "priority": 0,
+   "due_time": null,
+   "every": 1,
+   "weekdays": [],
+   "ends_on": null
+  },
+  "fks": [
+   [
+    "category_id",
+    "categories",
+    "null"
+   ],
+   [
+    "project_id",
+    "projects",
+    "cascade"
+   ]
+  ],
+  "uniques": []
+ },
+ "tasks": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "title",
+   "description",
+   "category_id",
+   "color",
+   "priority",
+   "due_date",
+   "due_time",
+   "status",
+   "completed_at",
+   "sort",
+   "project_id",
+   "goal_id",
+   "series_id",
+   "occurrence_date",
+   "skipped"
+  ],
+  "defaults": {
+   "description": "",
+   "category_id": null,
+   "color": "",
+   "priority": 0,
+   "due_date": null,
+   "due_time": null,
+   "status": "todo",
+   "completed_at": null,
+   "sort": 0,
+   "project_id": null,
+   "goal_id": null,
+   "series_id": null,
+   "occurrence_date": null,
+   "skipped": false
+  },
+  "fks": [
+   [
+    "series_id",
+    "task_series",
+    "cascade"
+   ],
+   [
+    "category_id",
+    "categories",
+    "null"
+   ],
+   [
+    "project_id",
+    "projects",
+    "cascade"
+   ],
+   [
+    "goal_id",
+    "goals",
+    "null"
+   ]
+  ],
+  "uniques": [
+   [
+    "occurrence_date",
+    "series_id"
+   ]
+  ]
+ },
+ "time_blocks": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "title",
+   "day",
+   "start_min",
+   "end_min",
+   "color",
+   "task_id"
+  ],
+  "defaults": {
+   "color": "blue",
+   "task_id": null
+  },
+  "fks": [
+   [
+    "task_id",
+    "tasks",
+    "null"
+   ]
+  ],
+  "uniques": []
+ },
+ "transactions": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "kind",
+   "amount",
+   "day",
+   "category_id",
+   "label",
+   "method",
+   "notes"
+  ],
+  "defaults": {
+   "category_id": null,
+   "label": "",
+   "method": "",
+   "notes": ""
+  },
+  "fks": [
+   [
+    "category_id",
+    "categories",
+    "null"
+   ]
+  ],
+  "uniques": []
+ },
+ "watchlist": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "title",
+   "kind",
+   "status",
+   "rating",
+   "notes",
+   "media_id",
+   "watched_on",
+   "color"
+  ],
+  "defaults": {
+   "kind": "film",
+   "status": "want",
+   "rating": null,
+   "notes": "",
+   "media_id": null,
+   "watched_on": null,
+   "color": "lilac"
+  },
+  "fks": [
+   [
+    "media_id",
+    "media",
+    "null"
+   ]
+  ],
+  "uniques": []
+ },
+ "weekly_checkins": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "week_start",
+   "answers"
+  ],
+  "defaults": {
+   "answers": {}
+  },
+  "fks": [],
+  "uniques": [
+   [
+    "week_start"
+   ]
+  ]
+ },
+ "weekly_reviews": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "week_start",
+   "answers",
+   "intention",
+   "step",
+   "completed_at"
+  ],
+  "defaults": {
+   "answers": {},
+   "intention": "",
+   "step": 0,
+   "completed_at": null
+  },
+  "fks": [],
+  "uniques": [
+   [
+    "week_start"
+   ]
+  ]
+ },
+ "wellbeing_days": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "day",
+   "mood",
+   "energy",
+   "sleep_minutes",
+   "sleep_quality",
+   "movement_minutes",
+   "movement_kind",
+   "screen_minutes",
+   "note"
+  ],
+  "defaults": {
+   "mood": null,
+   "energy": null,
+   "sleep_minutes": null,
+   "sleep_quality": null,
+   "movement_minutes": null,
+   "movement_kind": "",
+   "screen_minutes": null,
+   "note": ""
+  },
+  "fks": [],
+  "uniques": [
+   [
+    "day"
+   ]
+  ]
+ },
+ "wishlist": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "name",
+   "price",
+   "url",
+   "priority",
+   "notes",
+   "bought_on"
+  ],
+  "defaults": {
+   "price": null,
+   "url": "",
+   "priority": 1,
+   "notes": "",
+   "bought_on": null
+  },
+  "fks": [],
+  "uniques": []
+ }
+}

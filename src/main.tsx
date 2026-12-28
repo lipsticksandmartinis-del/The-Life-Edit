@@ -1,0 +1,12 @@
+import '@fontsource-variable/plus-jakarta-sans'
+import '@fontsource-variable/bodoni-moda'
+import '@fontsource-variable/bodoni-moda/wght-italic.css'
+import '@fontsource-variable/caveat'
+import '@fontsource/jersey-10'
+import './styles/tokens.css'
+import './styles/base.css'
+import './styles/pages.css'
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { App } from './App'
+createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>)

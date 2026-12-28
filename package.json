@@ -1,0 +1,58 @@
+{
+  "name": "life-edit",
+  "version": "1.0.0",
+  "description": "A customizable digital life planner",
+  "scripts": {
+    "test": "vitest run tests/unit",
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc",
+    "test:rls": "vitest run tests/integration",
+    "test:e2e": "node tests/e2e/run.mjs",
+    "gen": "node scripts/gen-schema.mjs && supabase gen types typescript > src/database.types.ts",
+    "build:preview": "VITE_SINGLE=1 VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= vite build",
+    "seed:demo": "node --env-file=.env.local scripts/seed-demo.mjs",
+    "serve:dist": "node scripts/serve-dist.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
+    "@fontsource-variable/bodoni-moda": "^6.0.0",
+    "@fontsource-variable/caveat": "^6.0.1",
+    "@fontsource-variable/plus-jakarta-sans": "^6.0.1",
+    "@fontsource/jersey-10": "^6.0.0",
+    "@supabase/supabase-js": "^2.121.0",
+    "@tanstack/react-query": "^5.109.0",
+    "date-fns": "^4.4.0",
+    "lucide-react": "^1.96.0",
+    "motion": "^15.0.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.5"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "axe-core": "^4.14.1",
+    "fake-indexeddb": "^6.2.9",
+    "pg": "^8.23.1",
+    "supabase": "^3.8.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.2"
+  },
+  "type": "module",
+  "private": "true",
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -1,0 +1,56 @@
+import { describe as group, expect, it } from 'vitest'
+import { addDays, addMonths, monthGrid, nextYearly, startOfWeek, diff, range } from '@/lib/dates'
+import { describe, occursOn, tasksBetween, virtualId } from '@/lib/recurrence'
+import { longest, rate, streak } from '@/lib/habits'
+import { monthly, nextRenewal, overview, parseMoney, plainMoney, money } from '@/lib/money'
+import { between, columns, pct, progressOf } from '@/lib/layout'
+import { wrapped } from '@/lib/wrapped'
+import type { Series, Task } from '@/data/types'
+const S = (o: Partial<Series>) => ({ id: 's', user_id: 'u', title: 'Stretch', unit: 'day', every: 1, weekdays: [], starts_on: '2027-01-01', ends_on: null, sort: 0, ...o }) as Series
+group('dates', () => {
+  it('crosses daylight saving without losing a day', () => { expect(addDays('2027-03-13', 1)).toBe('2027-03-14'); expect(addDays('2027-03-14', 1)).toBe('2027-03-15'); expect(diff('2027-11-08', '2027-11-06')).toBe(2); expect(new Set(range('2027-01-01', 365)).size).toBe(365) })
+  it('starts weeks on the chosen day', () => { expect(startOfWeek('2027-01-03', 1)).toBe('2026-12-28'); expect(startOfWeek('2027-01-03', 0)).toBe('2027-01-03') })
+  it('builds whole-week month grids', () => { const g = monthGrid('2027-02-01', 1); expect(g).toHaveLength(28); expect(g[0]).toBe('2027-02-01'); expect(monthGrid('2027-05-01', 0).length % 7).toBe(0) })
+  it('adds months across years', () => { expect(addMonths('2027-11-01', 3)).toBe('2028-02-01'); expect(addMonths('2027-01-01', -1)).toBe('2026-12-01') })
+  it('keeps leap-day birthdays every year', () => { expect(nextYearly('2000-02-29', '2027-01-10')).toBe('2027-02-28'); expect(nextYearly('2000-02-29', '2028-01-10')).toBe('2028-02-29'); expect(nextYearly('1999-01-05', '2027-01-06')).toBe('2028-01-05') })
+})
+group('recurrence', () => {
+  it('daily with an interval', () => { const s = S({ every: 3 }); expect(['2027-01-01', '2027-01-02', '2027-01-04'].map((d) => occursOn(s, d))).toEqual([true, false, true]) })
+  it('weekly on chosen days, every two weeks', () => { const s = S({ unit: 'week', every: 2, weekdays: [1, 4], starts_on: '2027-01-04' }); expect(range('2027-01-04', 21).filter((d) => occursOn(s, d))).toEqual(['2027-01-04', '2027-01-07', '2027-01-18', '2027-01-21']) })
+  it('monthly on the 31st falls back to month end', () => { const s = S({ unit: 'month', starts_on: '2027-01-31' }); expect(['2027-02-28', '2027-03-31', '2027-04-30', '2027-03-28'].map((d) => occursOn(s, d))).toEqual([true, true, true, false]) })
+  it('respects start and end', () => { const s = S({ starts_on: '2027-01-05', ends_on: '2027-01-06' }); expect(range('2027-01-04', 4).filter((d) => occursOn(s, d))).toEqual(['2027-01-05', '2027-01-06']) })
+  it('completing, moving or skipping one occurrence leaves the rest alone', () => {
+    const t = (o: Partial<Task>) => ({ id: 't', title: 'Stretch', status: 'todo', sort: 0, series_id: 's', skipped: false, due_time: null, ...o }) as Task
+    const rows = [t({ id: 'a', occurrence_date: '2027-01-01', due_date: '2027-01-01', status: 'done' }), t({ id: 'b', occurrence_date: '2027-01-02', due_date: '2027-01-02', skipped: true }), t({ id: 'c', occurrence_date: '2027-01-03', due_date: '2027-01-04' })]
+    const out = tasksBetween(rows, [S({})], '2027-01-01', '2027-01-04')
+    expect(out.map((x) => [x.id, x.status, x.due_date])).toEqual([['a', 'done', '2027-01-01'], ['c', 'todo', '2027-01-04'], [virtualId('s', '2027-01-04'), 'todo', '2027-01-04']])
+  })
+  it('describes itself', () => expect(describe(S({ unit: 'week', weekdays: [0, 1] }))).toBe('Weekly on Mon, Sun'))
+})
+group('habits', () => {
+  const h = { weekdays: [1, 3, 5], starts_on: '2027-01-01' }
+  it('rest days do not break a streak; today stays open', () => { const d = new Set(['2027-01-01', '2027-01-04', '2027-01-06']); expect(streak(h, d, [], '2027-01-08')).toBe(3); expect(streak(h, d, [], '2027-01-09')).toBe(0) })
+  it('pauses do not break a streak', () => expect(streak(h, new Set(['2027-01-01', '2027-01-15']), [{ from_day: '2027-01-02', to_day: '2027-01-14' }], '2027-01-15')).toBe(2))
+  it('longest and rate', () => { const d = new Set(['2027-01-01', '2027-01-04', '2027-01-08']); expect(longest(h, d, [], '2027-01-08')).toBe(2); expect(rate(h, d, [], '2027-01-01', '2027-01-08')).toBe(75); expect(rate(h, d, [], '2027-01-02', '2027-01-03')).toBeNull() })
+})
+group('money', () => {
+  it('parses how people type', () => { expect(parseMoney('0.1')! + parseMoney('0.2')!).toBe(parseMoney('0.3')); expect(parseMoney('1,234.56')).toBe(1234560); expect(parseMoney('1.234,56')).toBe(1234560); expect(parseMoney('1,234')).toBe(1234000); expect(parseMoney('12,5')).toBe(12500); expect(parseMoney('abc')).toBeNull(); expect(parseMoney('£4')).toBe(4000) })
+  it('round-trips and formats', () => { expect(plainMoney(12500)).toBe('12.50'); expect(plainMoney(4000)).toBe('4'); expect(money(1234560, 'USD', 'en-US')).toBe('$1,234.56'); expect(money(1235000, 'JPY', 'en-US')).toBe('¥1,235') })
+  it('overview uses only the month; overall budget wins', () => {
+    const tx = [{ kind: 'income', amount: 5000, day: '2027-01-31', category_id: null }, { kind: 'expense', amount: 1250, day: '2027-01-01', category_id: 'f' }, { kind: 'expense', amount: 9, day: '2027-02-01', category_id: null }]
+    expect(overview(tx, [], '2027-01-01')).toEqual({ income: 5000, expenses: 1250, net: 3750, budget: null, remaining: null })
+    expect(overview(tx, [{ month: '2027-01-01', category_id: 'f', amount: 1000 }], '2027-01-01').remaining).toBe(-250)
+    expect(overview(tx, [{ month: '2027-01-01', category_id: 'f', amount: 1000 }, { month: '2027-01-01', category_id: null, amount: 3000 }], '2027-01-01').budget).toBe(3000)
+  })
+  it('renewals', () => { expect(nextRenewal('2027-01-31', 'monthly', '2027-02-10')).toBe('2027-02-28'); expect(nextRenewal('2027-01-31', 'monthly', '2027-03-01')).toBe('2027-03-31'); expect(nextRenewal('2026-05-10', 'yearly', '2027-01-01')).toBe('2027-05-10'); expect(monthly(120000, 'yearly')).toBe(10000) })
+})
+group('layout', () => {
+  it('overlaps get columns; touching does not count', () => { const r = columns([{ start: 540, end: 600 }, { start: 570, end: 630 }, { start: 630, end: 660 }]); expect(r.map((x) => [x.col, x.cols, x.overlaps])).toEqual([[0, 2, true], [1, 2, true], [0, 1, false]]) })
+  it('ordering and progress', () => { expect(between(1, 2)).toBe(1.5); expect(between(undefined, 4)).toBe(3); expect(pct(0, 0)).toBe(0); expect(progressOf({ progress_mode: 'milestones', manual_progress: 90 }, [{ done: true }, { done: false }, { done: false }])).toBe(33) })
+})
+group('wrapped', () => {
+  it('counts only the chosen year and drops zeros', () => {
+    const r = wrapped({ books: [{ status: 'done', finished_on: '2027-02-01', pages: 300 }, { status: 'done', finished_on: '2026-02-01', pages: 300 }] as never, goals: [] }, 2027, '2027-06-01')
+    expect(r.stats).toHaveLength(1); expect(r.stats[0]).toMatchObject({ id: 'books', value: 1, note: '300 pages' }); expect(wrapped({}, 2027, '2027-01-01').stats).toEqual([])
+  })
+})
