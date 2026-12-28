@@ -1,6 +1,6 @@
 # Deployment
 
-Nothing here has been run against a live project yet. Steps 1 to 4 need your own accounts.
+Progress: the database and sign-in settings (step 1, parts 2 and 4) are done on the live project. The rest is still to do.
 
 ## 1. Supabase
 1. Create a project at supabase.com and note its reference id.
@@ -23,15 +23,17 @@ Do **not** run `supabase config push`: `supabase/config.jsonc` holds local addre
 5. Set up custom SMTP. The built-in sender is heavily rate limited and meant for testing.
 6. In Storage, confirm `media` is **not** public.
 
-## 2. Vercel
-1. Import the repository. `vercel.json` already sets the build, page routing and security headers.
-2. Add two environment variables: `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (from Supabase, Settings, API). Never add the service-role key.
-3. Deploy. If the variables are missing, the site runs in Preview mode with a banner, so check for that.
+## 2. Hosting: Cloudflare Workers
+Static files only, on the free plan. `wrangler.jsonc` sets the page routing and `public/_headers` the security headers.
+1. In Cloudflare, Workers & Pages, Create application, GitHub: choose this repository. The project name must be `the-life-edit`, matching `wrangler.jsonc`.
+2. Build command `npm run build`; deploy command `npx wrangler deploy`.
+3. Add two **build** variables: `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (the publishable key). Never add the secret or service-role key.
+4. Deploy. If the variables are missing, the site runs in Preview mode with a banner, so check for that.
 
-Vite reads these at build time: redeploy after changing them.
+Vite reads these at build time: redeploy after changing them. Free Cloudflare sites must not collect card details; use a hosted checkout if you ever take payments.
 
 ## 3. Custom domain
-Add it in Vercel, Domains and follow the DNS instructions. Then update Site URL and Redirect URLs in Supabase. If you use a custom Supabase domain, also add it to `img-src` and `connect-src` in `vercel.json`.
+Add the domain to Cloudflare (it must use Cloudflare's nameservers), then add it to the Worker under Settings, Domains & Routes. Then update Site URL and Redirect URLs in Supabase. If you use a custom Supabase domain, also add it to `img-src` and `connect-src` in `public/_headers`.
 
 ## 4. Check the live site
 - [ ] Sign up with a real address; the link lands on your journal
@@ -44,5 +46,5 @@ Add it in Vercel, Domains and follow the DNS instructions. Then update Site URL 
 ## 5. Afterwards
 - Backups: automatic backups depend on your Supabase plan. Photos are not part of database backups.
 - Schema changes: add a new file in `supabase/migrations`, test locally, then `npx supabase db push`.
-- **Before any public deploy, replace the character portraits** in `src/assets/characters` with authorised art (see README, Swap the pictures).
+- Character portraits are optional. Add only art you have the rights to (see README, Swap the pictures).
 - Before inviting the public, add a privacy policy and terms. The app stores journal, wellbeing and money records.

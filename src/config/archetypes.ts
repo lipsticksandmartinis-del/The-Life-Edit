@@ -35,6 +35,6 @@ export const archetypes: Archetype[] = [
 ]
 export const archetype = (id: string) => archetypes.find((a) => a.id === id)
 
-/** Portraits are src/assets/characters/<inspiration-in-lower-case-with-dashes>.webp, square. They are private-preview references: replace each file with authorised art, or delete it to fall back to the pixel emblem. */
+/** Portraits are src/assets/characters/<inspiration-in-lower-case-with-dashes>.webp, square. Add only art you have the rights to; a character without a file shows the pixel emblem. */
 const faces = import.meta.glob<string>('../assets/characters/*.webp', { eager: true, query: '?url', import: 'default' })
 export const portrait = (a: Archetype): string | undefined => faces[`../assets/characters/${a.inspiration.toLowerCase().replace(/[^a-z]+/g, '-')}.webp`]

@@ -24,8 +24,8 @@
 - [ ] Safari, Firefox, real phones, and screen readers
 
 ## Blocked: needs the owner
-- [ ] Supabase project, SMTP sender, Vercel project, domain ([steps](docs/DEPLOYMENT.md))
-- [ ] Authorised character portraits to replace the private-preview stills before launch
+- [ ] Supabase project, SMTP sender, Cloudflare Workers site, domain ([steps](docs/DEPLOYMENT.md))
+- [x] Film and TV stills removed; characters show pixel emblems until authorised portraits are added
 - [ ] Final product name
 - [ ] Privacy policy and terms
 
