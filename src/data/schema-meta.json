@@ -225,6 +225,112 @@
    ]
   ]
  },
+ "chapter_items": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "chapter_id",
+   "journal_entry_id",
+   "memory_id",
+   "quest_id",
+   "milestone_id",
+   "media_id",
+   "day"
+  ],
+  "defaults": {
+   "journal_entry_id": null,
+   "memory_id": null,
+   "quest_id": null,
+   "milestone_id": null,
+   "media_id": null,
+   "day": "@today"
+  },
+  "fks": [
+   [
+    "chapter_id",
+    "chapters",
+    "cascade"
+   ],
+   [
+    "journal_entry_id",
+    "journal_entries",
+    "cascade"
+   ],
+   [
+    "memory_id",
+    "memories",
+    "cascade"
+   ],
+   [
+    "quest_id",
+    "quests",
+    "cascade"
+   ],
+   [
+    "milestone_id",
+    "milestones",
+    "cascade"
+   ],
+   [
+    "media_id",
+    "media",
+    "cascade"
+   ]
+  ],
+  "uniques": [
+   [
+    "chapter_id",
+    "journal_entry_id"
+   ],
+   [
+    "chapter_id",
+    "memory_id"
+   ],
+   [
+    "chapter_id",
+    "quest_id"
+   ],
+   [
+    "chapter_id",
+    "milestone_id"
+   ],
+   [
+    "chapter_id",
+    "media_id"
+   ]
+  ]
+ },
+ "chapters": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "title",
+   "note",
+   "color",
+   "starts_on",
+   "ends_on",
+   "media_id"
+  ],
+  "defaults": {
+   "note": "",
+   "color": "lilac",
+   "starts_on": "@today",
+   "ends_on": null,
+   "media_id": null
+  },
+  "fks": [
+   [
+    "media_id",
+    "media",
+    "null"
+   ]
+  ],
+  "uniques": []
+ },
  "daily_priorities": {
   "cols": [
    "id",
@@ -875,7 +981,8 @@
    "companion_breaks",
    "show_quest_ideas",
    "onboarded_at",
-   "background"
+   "background",
+   "studio"
   ],
   "defaults": {
    "preferred_name": "",
@@ -922,7 +1029,8 @@
    "companion_breaks": false,
    "show_quest_ideas": true,
    "onboarded_at": null,
-   "background": ""
+   "background": "",
+   "studio": {}
   },
   "fks": [],
   "uniques": [

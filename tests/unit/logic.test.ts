@@ -1,3 +1,5 @@
+import { render, sounds } from '@/lib/ambience'
+import { card, isStandard, standard } from '@/config/studio'
 import { library, themes, twists, twistFor } from '@/config/quests'
 import { editionFor } from '@/config/monthly'
 import { widgets, withNew } from '@/config/widgets'
@@ -63,4 +65,14 @@ group('things to do', () => {
   it('deals every twist before repeating one', () => { const seen = twists.map((_, i) => twistFor('some-user', 400 + i).id); expect(new Set(seen).size).toBe(twists.length); expect(twistFor('some-user', 400)).toBe(twistFor('some-user', 400)) })
   it('shows the newest edition that has begun', () => { const e = (month: string) => ({ month, title: month, note: '', activities: [], prompts: [], rest: [] }), all = [e('2027-01'), e('2027-03')]; expect(editionFor('2026-12-29', all).month).toBe('2027-01'); expect(editionFor('2027-02-10', all).month).toBe('2027-01'); expect(editionFor('2027-03-01', all).month).toBe('2027-03'); expect(editionFor('2028-01-01', all).month).toBe('2027-03') })
   it('adds new widgets in place and keeps saved choices', () => { const saved = [{ id: 'quest', on: false }, { id: 'mood', on: true }, { id: 'priorities', on: true }], w = withNew(saved); expect(w.filter((x) => saved.some((s) => s.id === x.id))).toEqual(saved); expect(w).toHaveLength(widgets.length); expect(w[w.findIndex((x) => x.id === 'mood') + 1].id).toBe('twist') })
+})
+
+group('focus studio', () => {
+  it('fills a card every ten sessions', () => { expect(card(0)).toEqual({ stamps: 0, full: 0 }); expect(card(3)).toEqual({ stamps: 3, full: 0 }); expect(card(10)).toEqual({ stamps: 10, full: 1 }); expect(card(11)).toEqual({ stamps: 1, full: 1 }) })
+  it('knows the standard Pomodoro', () => { expect(isStandard(standard)).toBe(true); expect(isStandard({ ...standard, short_break: 6 })).toBe(false) })
+  it.each(sounds.map((s) => s[0]))('%s is steady, never clips and loops without a click', (k) => {
+    const sr = 22050, x = render(k, sr, 6), rms = (a: Float32Array) => Math.sqrt(a.reduce((s, v) => s + v * v, 0) / a.length), all = rms(x); expect(x.every(Number.isFinite)).toBe(true); expect(x.reduce((m, v) => Math.max(m, Math.abs(v)), 0)).toBeLessThanOrEqual(0.96); expect(all).toBeGreaterThan(0.04)
+    for (let s = 0; s < 6; s++) { const part = rms(x.slice(s * sr, (s + 1) * sr)); expect(part / all).toBeGreaterThan(0.6); expect(part / all).toBeLessThan(1.6) }
+    const steps = Array.from(x.slice(1), (v, i) => Math.abs(v - x[i])).sort((a, b) => a - b); expect(Math.abs(x[0] - x[x.length - 1])).toBeLessThan(steps[Math.floor(steps.length * 0.999)] + 0.02)
+  })
 })

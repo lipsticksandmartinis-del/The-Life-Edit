@@ -1,4 +1,4 @@
-import { ChevronDown, Home as HomeIcon, Menu, NotebookPen, Plus, Search as SearchIcon, Sun, X } from 'lucide-react'
+import { ChevronDown, Home as HomeIcon, Menu, NotebookPen, Plus, Search as SearchIcon, Sun, Volume2, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
@@ -7,6 +7,7 @@ import { brand } from '@/config/brand'
 import { groupOf, nav, places, type NavItem } from '@/config/nav'
 import { db, isPreview, useLoad } from '@/data/db'
 import { celebrate, newEvent, newTask } from '@/data/tasks'
+import { hush, playing } from '@/lib/ambience'
 import { fmtLong, today } from '@/lib/dates'
 import { MiniJournal } from '@/journal/Journal'
 import { Boundary, Btn, cx, IconBtn, tint } from '@/ui/kit'
@@ -22,7 +23,7 @@ import { clock, leftOf, timer, useTick, useTimerEngine } from './timer'
 const railOn = ['/home', '/agenda/today', '/agenda/projects', '/agenda/habits', '/agenda/routines']
 const Loading = () => <div className="skeleton" aria-busy="true"><i /><i /><i /></div>
 export function Shell() {
-  const p = useProfile(), loc = useLocation(), [menu, setMenu] = useState(false), main = useRef<HTMLElement>(null); useProfileEffects(); useTimerEngine(p); useLoad(['categories', 'media', 'reminders', 'tasks', 'task_series', 'events', 'projects', 'goals'])
+  const p = useProfile(), loc = useLocation(), [menu, setMenu] = useState(false), main = useRef<HTMLElement>(null); useProfileEffects(); useTimerEngine(p); useEffect(() => hush, []); useLoad(['categories', 'media', 'reminders', 'tasks', 'task_series', 'events', 'projects', 'goals'])
   useEffect(() => { setMenu(false); window.scrollTo(0, 0) }, [loc.pathname])
   useEffect(() => { const f = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); searchOpen.set(true) } }; addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [])
   const rail = railOn.includes(loc.pathname), back = background(p.background)
@@ -51,9 +52,9 @@ function More({ items, at, open, toggle }: { items: NavItem[]; at: string; open:
 /** Tabs between pages that share one link in the menu. */
 function SubNav({ path }: { path: string }) { const g = groupOf(path); return g ? <nav className="tabs subnav" aria-label="In this section">{g.map(([to, name]) => <NavLink key={to} to={to} end>{name}</NavLink>)}</nav> : null }
 function TopBar() {
-  const p = useProfile(), t = timer.use(), run = !!t && (t.endsAt != null || t.left < t.planned); useTick(!!t?.endsAt)
+  const p = useProfile(), sound = playing.use(), t = timer.use(), run = !!t && (t.endsAt != null || t.left < t.planned); useTick(!!t?.endsAt)
   return <header className="top"><button type="button" className="search-btn" onClick={() => searchOpen.set(true)}><SearchIcon size={16} /><span>Search your planner</span><kbd>Ctrl K</kbd></button><span className="top-date">{fmtLong(today())}</span>
-    {run && <Link to="/agenda/focus" className="top-timer" aria-label="Open focus timer"><Pixel name="clock" size={16} />{clock(leftOf(t))}</Link>}<ReminderBell /><QuickAdd /><Link to="/personalize" className="avatar" aria-label="Personalize your journal"><MiniJournal look={p} /></Link></header>
+    {run && <Link to="/agenda/focus" className="top-timer" aria-label="Open the Focus Studio"><Pixel name="clock" size={16} />{clock(leftOf(t))}</Link>}{sound && <IconBtn label="Turn the café sounds off" onClick={hush}><Volume2 size={18} /></IconBtn>}<ReminderBell /><QuickAdd /><Link to="/personalize" className="avatar" aria-label="Personalize your journal"><MiniJournal look={p} /></Link></header>
 }
 export async function newEntry(go: (to: string) => void, init: { kind?: string; prompt?: string; title?: string } = {}) { try { const e = await db.insert('journal_entries', { day: today(), ...init }); go(`/memoir/journal?open=${e.id}`) } catch { /* toast offers retry */ } }
 function QuickAdd({ mobile }: { mobile?: boolean }) {

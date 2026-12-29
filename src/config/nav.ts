@@ -12,14 +12,16 @@ export const nav: { base: string; items: NavItem[] }[] = [
     { to: '/agenda/reset', name: 'Rituals & Resets', art: 'cup', group: [['/agenda/reset', 'Sunday reset'], ['/agenda/bad-day', 'Bad day reset'], ['/blueprint/audit', 'Life audit']] },
     { to: '/blueprint/money', name: 'Money', art: 'coin', more: true }, { to: '/blueprint/evidence', name: 'Evidence folder', art: 'star', more: true }] },
   { base: 'memoir', items: [
-    { to: '/memoir/journal', name: 'Journal', art: 'letter' }, { to: '/memoir/museum', name: 'Museum of Memories', art: 'camera' },
+    { to: '/memoir/journal', name: 'Journal', art: 'letter' }, { to: '/memoir/chapters', name: 'My Life in Chapters', art: 'camera', group: [['/memoir/chapters', 'Chapters'], ['/memoir/museum', 'Museum of Memories']] },
     { to: '/memoir/letters', name: 'Future letters', art: 'key', more: true }, { to: '/memoir/wellbeing', name: 'Wellbeing', art: 'drop', more: true }, { to: '/memoir/library', name: 'The Library', art: 'book', more: true },
     { to: '/memoir/cinema', name: 'The Cinema', art: 'film', more: true }, { to: '/memoir/quotes', name: 'Quotes and songs', art: 'lips', more: true }, { to: '/memoir/wrapped', name: 'Wrapped', art: 'bow', more: true }] },
 ]
 /** Destinations of their own, below the notebooks. */
 export const places: NavItem[] = [
-  { to: '/agenda/focus', name: 'Focus timer', art: 'clock' },
+  { to: '/agenda/focus', name: 'Focus Studio', art: 'cup' },
   { to: '/memoir/quests', name: 'Side Quests', art: 'shoe', group: [['/memoir/quests', 'Side quests'], ['/memoir/experiences', 'My experiences']] },
   { to: '/personalize', name: 'Personalize', art: 'hanger' }, { to: '/settings', name: 'Settings', art: 'cursor' }, { to: '/premium', name: 'Explore Premium', art: 'sparkle' },
 ]
+/** Every page with a name, for search. */
+export const pages = [...nav.flatMap((n) => n.items), ...places].flatMap((x) => (x.group ? x.group.map(([to, name]) => ({ to, name, art: x.art })) : [x]))
 export const groupOf = (path: string) => [...nav.flatMap((n) => n.items), ...places].find((x) => x.group?.some(([to]) => to === path))?.group

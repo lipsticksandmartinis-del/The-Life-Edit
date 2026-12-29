@@ -53,6 +53,7 @@ Add the domain to Cloudflare (it must use Cloudflare's nameservers), then add it
 Run these in the Supabase SQL Editor **before** the new version goes live, in order. They only add things; nothing existing changes.
 1. `supabase/migrations/20270103000000_premium_waitlist.sql`
 2. `supabase/migrations/20270104000000_rituals.sql`
+3. `supabase/migrations/20270105000000_studio_and_chapters.sql`
 
 **Reading the waitlist:** Supabase, Table Editor, `premium_waitlist`, Export, CSV. Each row has the email, the date joined (`created_at`) and what they are most excited about (`interest`). It holds personal data: keep downloads private and use them only to announce Premium.
 
