@@ -1061,6 +1061,31 @@
   ],
   "uniques": []
  },
+ "rituals": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "ritual",
+   "day",
+   "step",
+   "answers",
+   "completed_at"
+  ],
+  "defaults": {
+   "step": 0,
+   "answers": {},
+   "completed_at": null
+  },
+  "fks": [],
+  "uniques": [
+   [
+    "day",
+    "ritual"
+   ]
+  ]
+ },
  "routine_items": {
   "cols": [
    "id",

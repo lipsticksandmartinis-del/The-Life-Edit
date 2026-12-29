@@ -16,6 +16,7 @@ const say = (e: { message: string; code?: string; status?: number }) => {
   if (c === 'user_already_exists' || c === 'email_exists') return 'There is already an account with that email. Log in instead.'
   if (c === 'weak_password') return 'Choose a longer password, at least 8 characters.'
   if (c === 'same_password') return 'Choose a password you have not used here before.'
+  if (c === 'over_email_send_rate_limit') return 'We cannot send any more emails just now. Try again in about an hour. If you already have an account, you can still log in.'
   if (c.includes('rate_limit') || e.status === 429) return 'Too many tries. Wait a minute, then try again.'
   if (c === 'email_address_invalid' || c === 'validation_failed') return 'Check the email address.'
   return 'We could not reach the server. Check your connection and try again.'

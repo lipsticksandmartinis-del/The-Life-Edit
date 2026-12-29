@@ -9,7 +9,7 @@ export const nav: { base: string; items: NavItem[] }[] = [
   { base: 'blueprint', items: [
     { to: '/blueprint/goals', name: 'Goals & Learning', art: 'heart', group: [['/blueprint/goals', 'Goals'], ['/blueprint/learning', 'Learning']] },
     { to: '/blueprint/vision', name: 'Vision Board', art: 'eye' }, { to: '/blueprint/archetype', name: 'Your Archetype', art: 'crown' },
-    { to: '/agenda/reset', name: 'Rituals & Resets', art: 'cup', group: [['/agenda/reset', 'Sunday reset'], ['/blueprint/audit', 'Life audit']] },
+    { to: '/agenda/reset', name: 'Rituals & Resets', art: 'cup', group: [['/agenda/reset', 'Sunday reset'], ['/agenda/bad-day', 'Bad day reset'], ['/blueprint/audit', 'Life audit']] },
     { to: '/blueprint/money', name: 'Money', art: 'coin', more: true }, { to: '/blueprint/evidence', name: 'Evidence folder', art: 'star', more: true }] },
   { base: 'memoir', items: [
     { to: '/memoir/journal', name: 'Journal', art: 'letter' }, { to: '/memoir/museum', name: 'Museum of Memories', art: 'camera' },

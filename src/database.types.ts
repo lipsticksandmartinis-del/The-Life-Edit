@@ -707,6 +707,20 @@ isOneToOne: false
       referencedColumns: ["user_id","id"]
     }
                   ]
+                },"rituals": {
+                  Row: {
+                    "answers": NonNullable<Json>,"completed_at": string | null,"created_at": string,"day": string,"id": string,"ritual": string,"step": number,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "answers"?: NonNullable<Json>,"completed_at"?: string | null,"created_at"?: string,"day": string,"id"?: string,"ritual": string,"step"?: number,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "answers"?: NonNullable<Json>,"completed_at"?: string | null,"created_at"?: string,"day"?: string,"id"?: string,"ritual"?: string,"step"?: number,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"routine_items": {
                   Row: {
                     "archived": boolean,"created_at": string,"id": string,"routine": string,"sort": number,"title": string,"updated_at": string,"user_id": string

@@ -4,8 +4,7 @@ import { Link, useNavigate } from 'react-router'
 import { saveProfile, useProfile } from '@/auth/session'
 import { archetype } from '@/config/archetypes'
 import { ArcArt } from '@/journal/pickers'
-import { questIdeas } from '@/config/prompts'
-import { widgets } from '@/config/widgets'
+import { widgets, withNew } from '@/config/widgets'
 import { db, useRows } from '@/data/db'
 import { newBlock, newEvent, newTask, setPriority, toggleTask, useOverdue, useTasks } from '@/data/tasks'
 import type { Row } from '@/data/types'
@@ -21,12 +20,13 @@ import { nextSort } from '@/ui/editor'
 import { Pixel, type Art } from '@/ui/pixel'
 import { arrayMove, Arrows, SortList } from '@/ui/sort'
 import { TaskRow } from './TaskRow'
+import { MonthlyEdit, PlotTwist } from './Discover'
 import { questsFor } from './Quests'
 
-const all: Record<string, React.ComponentType> = { priorities: Priorities, progress: Progress, mood: Mood, todo: Todo, schedule: Schedule, countdown: Countdown, habits: HabitsW, goals: GoalsW, quest: Quest, notes: Notes, journal: JournalW, notebooks: Notebooks, calendar: MiniCal, upcoming: Upcoming, deadlines: Deadlines }
+const all: Record<string, React.ComponentType> = { priorities: Priorities, progress: Progress, mood: Mood, twist: PlotTwist, edit: MonthlyEdit, todo: Todo, schedule: Schedule, countdown: Countdown, habits: HabitsW, goals: GoalsW, quest: Quest, notes: Notes, journal: JournalW, notebooks: Notebooks, calendar: MiniCal, upcoming: Upcoming, deadlines: Deadlines }
 export function Home() {
   const p = useProfile(), h = new Date().getHours(), a = archetype(p.archetype), [editing, setEditing] = useState(false), [first] = p.preferred_name.split(' ')
-  const prefs = useMemo(() => [...p.widgets.filter((w) => all[w.id]), ...widgets.filter((w) => !p.widgets.some((x) => x.id === w.id)).map((w) => ({ id: w.id, on: true }))], [p.widgets]), save = (w: typeof prefs) => void saveProfile(p, { widgets: w }).catch(() => {})
+  const prefs = useMemo(() => withNew(p.widgets), [p.widgets]), save = (w: typeof prefs) => void saveProfile(p, { widgets: w }).catch(() => {})
   return <div className="page home"><header className="hello"><Link to="/personalize" className="hello-journal" aria-label="Customize your journal"><MiniJournal look={p} /></Link><div><p className="hello-date">{fmtLong(today())}</p><h1>Good {h < 5 ? 'night' : h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening'}{first ? `, ${first}` : ''}</h1>{p.manifestation ? <p className="hand">{p.manifestation}</p> : <Link to="/personalize">Write your manifestation for the year</Link>}</div>
     <div className="hello-side">{a && <Link to="/blueprint/archetype" className="arc-badge" style={{ '--a': a.palette[0], '--b': a.palette[1] } as React.CSSProperties}><ArcArt a={a} size={30} /><span>Currently: <b>{a.title}</b><small>{a.greeting}</small></span></Link>}<Btn className="sm" kind={editing ? 'main' : 'soft'} onClick={() => setEditing(!editing)}>{editing ? <><Check size={15} />Done</> : <><Pencil size={14} />Edit home</>}</Btn></div></header>
     <Ready tables={['profiles', 'tasks', 'task_series', 'daily_priorities', 'habits', 'habit_logs', 'habit_pauses', 'goals', 'milestones', 'events', 'time_blocks', 'wellbeing_days', 'sticky_notes', 'quests', 'journal_entries']}>
@@ -55,7 +55,7 @@ export function MoodFace({ n, size = 34 }: { n: number; size?: number }) {
 }
 export function Mood({ day = today() }: { day?: string }) {
   const r = useRows('wellbeing_days').find((x) => x.day === day), put = (x: Partial<Row<'wellbeing_days'>>) => void db.upsert('wellbeing_days', { day, ...x }, ['day']).catch(() => {})
-  return <Card color="peach" art="smile" title="How are you?"><div className="moods" role="radiogroup" aria-label="Mood">{faces.map((f, i) => <button type="button" key={f} role="radio" aria-checked={r?.mood === i + 1} aria-label={f} title={f} onClick={() => put({ mood: r?.mood === i + 1 ? null : i + 1 })}><MoodFace n={i + 1} /></button>)}</div><div className="energy" role="radiogroup" aria-label="Energy">{power.map((f, i) => <button type="button" key={f} role="radio" aria-checked={r?.energy === i + 1} aria-label={f} title={f} className={cx((r?.energy ?? 0) > i && 'on')} onClick={() => put({ energy: r?.energy === i + 1 ? null : i + 1 })} />)}</div><p className="muted small">{r?.mood || r?.energy ? [r.mood && `Feeling ${faces[r.mood - 1].toLowerCase()}`, r.energy && `energy ${power[r.energy - 1].toLowerCase()}`].filter(Boolean).join(', ') : 'Tap a face, then fill the battery.'}</p></Card>
+  return <Card color="peach" art="smile" title="How are you?"><div className="moods" role="radiogroup" aria-label="Mood">{faces.map((f, i) => <button type="button" key={f} role="radio" aria-checked={r?.mood === i + 1} aria-label={f} title={f} onClick={() => put({ mood: r?.mood === i + 1 ? null : i + 1 })}><MoodFace n={i + 1} /></button>)}</div><div className="energy" role="radiogroup" aria-label="Energy">{power.map((f, i) => <button type="button" key={f} role="radio" aria-checked={r?.energy === i + 1} aria-label={f} title={f} className={cx((r?.energy ?? 0) > i && 'on')} onClick={() => put({ energy: r?.energy === i + 1 ? null : i + 1 })} />)}</div><p className="muted small">{r?.mood || r?.energy ? [r.mood && `Feeling ${faces[r.mood - 1].toLowerCase()}`, r.energy && `energy ${power[r.energy - 1].toLowerCase()}`].filter(Boolean).join(', ') : 'Tap a face, then fill the battery.'}</p>{r?.mood != null && r.mood <= 2 && day === today() && <Link to="/agenda/bad-day" className="small">Try the bad day reset</Link>}</Card>
 }
 function Todo() {
   const d = today(), t = useTasks(d, d), late = useOverdue(d), go = useNavigate(), list = [...t].sort((a, b) => +(a.status === 'done') - +(b.status === 'done'))
@@ -82,7 +82,7 @@ function GoalsW() {
 }
 function Quest() {
   const q = useRows('quests'), p = useProfile(), active = q.filter((x) => x.status === 'active').sort((a, b) => (a.scheduled_on ?? '9').localeCompare(b.scheduled_on ?? '9'))[0], idea = p.show_quest_ideas ? questsFor(p.archetype, q)[0] : undefined
-  return <Card shape="folder" color="yellow" art="key" title="Side quest">{active ? <div className="quest"><p className="hand big">{active.title}</p>{active.scheduled_on && <small className="muted">{relDay(active.scheduled_on)}</small>}<Link className="btn plain sm" to={`/memoir/quests?done=${active.id}`}>I did it</Link></div> : idea ? <div className="quest"><p className="hand big">{idea.t}</p><span className="row"><Btn className="sm" kind="main" onClick={() => void db.insert('quests', { title: idea.t, suggestion: idea.id }).catch(() => {})}>Accept</Btn><Btn className="sm" onClick={() => void db.insert('quests', { title: idea.t, suggestion: idea.id, status: 'dismissed' }).catch(() => {})}>Not for me</Btn></span></div> : <Empty small art="key" title="No quest on the go" action={<Link className="btn plain sm" to="/memoir/quests?add=1">Make one up</Link>} />}</Card>
+  return <Card shape="folder" color="yellow" art="key" title="Side quest">{active ? <div className="quest"><p className="hand big">{active.title}</p>{active.scheduled_on && <small className="muted">{relDay(active.scheduled_on)}</small>}<Link className="btn plain sm" to={`/memoir/quests?done=${active.id}`}>I did it</Link></div> : idea ? <div className="quest"><p className="hand big">{idea.t}</p><span className="row"><Btn className="sm" kind="main" onClick={() => void db.insert('quests', { title: idea.t, suggestion: idea.id }).catch(() => {})}>Save it</Btn><Btn className="sm" onClick={() => void db.insert('quests', { title: idea.t, suggestion: idea.id, status: 'dismissed' }).catch(() => {})}>Not for me</Btn></span></div> : <Empty small art="key" title="No quest on the go" action={<Link className="btn plain sm" to="/memoir/quests?add=1">Make one up</Link>} />}</Card>
 }
 function Note({ n }: { n: Row<'sticky_notes'> }) {
   const [v, setV] = useState(n.body), save = useDebounced((body: string) => void db.update('sticky_notes', n.id, { body }).catch(() => {}), 600)
@@ -100,4 +100,3 @@ function Notebooks() {
   const p = useProfile(), to = ['/agenda/today', '/blueprint/vision', '/memoir/journal']
   return <Card color="milk" art="book" title="Notebooks"><div className="books3">{p.notebooks.map((n, i) => <Link key={i} to={to[i]} style={tint(n.color)}><Pixel name={(['calendar', 'eye', 'letter'] as Art[])[i]} size={22} /><b>{n.name}</b></Link>)}</div></Card>
 }
-export { questIdeas }

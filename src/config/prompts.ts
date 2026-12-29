@@ -12,11 +12,6 @@ export const checkinPrompts = [
   { id: 'body', q: 'How has your body felt this week?' }, { id: 'rest', q: 'When did you properly rest?' }, { id: 'people', q: 'Who gave you energy?' }, { id: 'need', q: 'What do you need more of next week?' },
 ]
 export const auditAreas = ['Career', 'Finances', 'Relationships', 'Personal growth', 'Wellbeing', 'Creativity', 'Social life', 'Experiences']
-export const questIdeas = [
-  { id: 'cafe', t: 'Visit a new café alone' }, { id: 'letter', t: 'Write someone a thoughtful letter' }, { id: 'area', t: 'Explore a different neighbourhood' }, { id: 'workshop', t: 'Attend a creative workshop' },
-  { id: 'playlist', t: 'Make a playlist for a particular mood' }, { id: 'hobby', t: 'Start a new hobby' }, { id: 'bookstore', t: 'Discover a local bookstore' }, { id: 'sunrise', t: 'Watch a sunrise on purpose' },
-  { id: 'museum', t: 'Spend an hour with one floor of a museum' }, { id: 'market', t: 'Cook dinner from whatever looks best at the market' }, { id: 'phone', t: 'Take a long walk without your phone' }, { id: 'dress', t: 'Wear the thing you have been saving' },
-]
 export const defaultCategories: Record<string, [string, string][]> = {
   task: [['Work', 'blue'], ['Study', 'lilac'], ['Home', 'yellow'], ['Personal', 'pink'], ['Health', 'peach']],
   income: [['Salary', 'green'], ['Freelance', 'lilac'], ['Gifts', 'pink'], ['Other income', 'blue']],

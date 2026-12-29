@@ -1,3 +1,6 @@
+import { library, themes, twists, twistFor } from '@/config/quests'
+import { editionFor } from '@/config/monthly'
+import { widgets, withNew } from '@/config/widgets'
 import { describe as group, expect, it } from 'vitest'
 import { addDays, addMonths, monthGrid, nextYearly, startOfWeek, diff, range } from '@/lib/dates'
 import { describe, occursOn, tasksBetween, virtualId } from '@/lib/recurrence'
@@ -53,4 +56,11 @@ group('wrapped', () => {
     const r = wrapped({ books: [{ status: 'done', finished_on: '2027-02-01', pages: 300 }, { status: 'done', finished_on: '2026-02-01', pages: 300 }] as never, goals: [] }, 2027, '2027-06-01')
     expect(r.stats).toHaveLength(1); expect(r.stats[0]).toMatchObject({ id: 'books', value: 1, note: '300 pages' }); expect(wrapped({}, 2027, '2027-01-01').stats).toEqual([])
   })
+})
+
+group('things to do', () => {
+  it('offers thirty quests, three per theme, with ids that never clash', () => { expect(library).toHaveLength(30); for (const t of themes) expect(library.filter((q) => q.theme === t.id), t.id).toHaveLength(3); expect(new Set(library.map((q) => q.id)).size).toBe(30); expect(library.every((q) => q.d && q.time && q.budget && q.place)).toBe(true) })
+  it('deals every twist before repeating one', () => { const seen = twists.map((_, i) => twistFor('some-user', 400 + i).id); expect(new Set(seen).size).toBe(twists.length); expect(twistFor('some-user', 400)).toBe(twistFor('some-user', 400)) })
+  it('shows the newest edition that has begun', () => { const e = (month: string) => ({ month, title: month, note: '', activities: [], prompts: [], rest: [] }), all = [e('2027-01'), e('2027-03')]; expect(editionFor('2026-12-29', all).month).toBe('2027-01'); expect(editionFor('2027-02-10', all).month).toBe('2027-01'); expect(editionFor('2027-03-01', all).month).toBe('2027-03'); expect(editionFor('2028-01-01', all).month).toBe('2027-03') })
+  it('adds new widgets in place and keeps saved choices', () => { const saved = [{ id: 'quest', on: false }, { id: 'mood', on: true }, { id: 'priorities', on: true }], w = withNew(saved); expect(w.filter((x) => saved.some((s) => s.id === x.id))).toEqual(saved); expect(w).toHaveLength(widgets.length); expect(w[w.findIndex((x) => x.id === 'mood') + 1].id).toBe('twist') })
 })
