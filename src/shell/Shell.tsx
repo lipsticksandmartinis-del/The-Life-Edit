@@ -3,14 +3,13 @@ import { Suspense, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { saveProfile, useProfile, useProfileEffects } from '@/auth/session'
 import { brand } from '@/config/brand'
-import { groupOf, nav, notebookOf, places, type NavItem } from '@/config/nav'
+import { groupOf, nav, places, type NavItem } from '@/config/nav'
 import { db, isPreview, useLoad } from '@/data/db'
 import { newEvent, newTask } from '@/data/tasks'
 import { hush, playing } from '@/lib/ambience'
 import { fmtLong, today } from '@/lib/dates'
 import { MiniJournal } from '@/journal/Journal'
 import { PremiumButton, PremiumWindow } from '@/premium/Premium'
-import { useVisits } from '@/premium/state'
 import { withNew } from '@/config/widgets'
 import { Boundary, Btn, cx, IconBtn, tint } from '@/ui/kit'
 import { Pixel, type Art } from '@/ui/pixel'
@@ -27,7 +26,7 @@ import { clock, leftOf, timer, useTick, useTimerEngine } from './timer'
 const railOn = ['/home', '/agenda/today', '/agenda/projects', '/agenda/habits', '/agenda/routines']
 const Loading = () => <div className="skeleton" aria-busy="true"><i /><i /><i /></div>
 export function Shell() {
-  const p = useProfile(), loc = useLocation(), [menu, setMenu] = useState(false), main = useRef<HTMLElement>(null); useProfileEffects(); useTimerEngine(p); useVisits(p); useEffect(() => hush, []); useLoad(['categories', 'media', 'reminders', 'tasks', 'task_series', 'events', 'projects', 'goals'])
+  const p = useProfile(), loc = useLocation(), [menu, setMenu] = useState(false), main = useRef<HTMLElement>(null); useProfileEffects(); useTimerEngine(p); useEffect(() => hush, []); useLoad(['categories', 'media', 'reminders', 'tasks', 'task_series', 'events', 'projects', 'goals'])
   useEffect(() => { setMenu(false); window.scrollTo(0, 0) }, [loc.pathname])
   useEffect(() => { const f = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); searchOpen.set(true) } }; addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [])
   const home = loc.pathname === '/home', on = withNew(p.widgets).filter((w) => w.on).map((w) => w.id), side = Object.entries({ calendar: MiniCal, upcoming: Upcoming, deadlines: Deadlines }).filter(([id]) => !home || on.includes(id)), rail = railOn.includes(loc.pathname) && side.length > 0, back = background(p.background)
@@ -40,12 +39,10 @@ export function Shell() {
     <Search /><PremiumWindow /><Companion />
   </div>
 }
-/** Notebooks stay closed until you are in one or open it yourself. Opening one is remembered; closing the one you are in lasts until you move on. */
 function Nav() {
-  const p = useProfile(), at = useLocation().pathname, here = notebookOf(at), [shutHere, setShutHere] = useState(false), toggle = (b: string) => void saveProfile(p, { nav_collapsed: p.nav_collapsed.includes(b) ? p.nav_collapsed.filter((x) => x !== b) : [...p.nav_collapsed, b] }).catch(() => {})
-  useEffect(() => setShutHere(false), [at])
+  const p = useProfile(), at = useLocation().pathname, toggle = (b: string) => void saveProfile(p, { nav_collapsed: p.nav_collapsed.includes(b) ? p.nav_collapsed.filter((x) => x !== b) : [...p.nav_collapsed, b] }).catch(() => {})
   return <nav className="nav"><NavLink to="/home" className="nav-home"><Pixel name="heart" size={18} />Home</NavLink>
-    {nav.map((n, i) => { const b = p.notebooks[i], mine = here === n.base, shut = mine ? shutHere : !p.nav_collapsed.includes(`open-${n.base}`); return <section key={n.base} style={tint(b.color)}><button type="button" className="nav-tab" aria-expanded={!shut} onClick={() => { if (mine) setShutHere(!shutHere); else toggle(`open-${n.base}`) }}><span>{b.name}</span><ChevronDown size={15} /></button>{!shut && <><ul>{n.items.filter((x) => !x.more).map((x) => <li key={x.to}><Item x={x} at={at} /></li>)}</ul><More items={n.items.filter((x) => x.more)} at={at} open={p.nav_collapsed.includes(`more-${n.base}`)} toggle={() => toggle(`more-${n.base}`)} /></>}</section> })}
+    {nav.map((n, i) => { const b = p.notebooks[i], shut = p.nav_collapsed.includes(n.base); return <section key={n.base} style={tint(b.color)}><button type="button" className="nav-tab" aria-expanded={!shut} onClick={() => toggle(n.base)}><span>{b.name}</span><ChevronDown size={15} /></button>{!shut && <><ul>{n.items.filter((x) => !x.more).map((x) => <li key={x.to}><Item x={x} at={at} /></li>)}</ul><More items={n.items.filter((x) => x.more)} at={at} open={p.nav_collapsed.includes(`more-${n.base}`)} toggle={() => toggle(`more-${n.base}`)} /></>}</section> })}
     <div className="nav-places">{places.map((x) => <Item key={x.to} x={x} at={at} />)}</div></nav>
 }
 const Item = ({ x, at }: { x: NavItem; at: string }) => <NavLink to={x.to} className={({ isActive }) => (isActive || x.group?.some(([to]) => to === at) ? 'active' : '')}><Pixel name={x.art} size={16} />{x.name}</NavLink>

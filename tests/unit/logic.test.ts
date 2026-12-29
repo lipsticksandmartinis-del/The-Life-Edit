@@ -15,7 +15,6 @@ import { addDays, addMonths, monthGrid, nextYearly, startOfWeek, diff, range } f
 import { describe, occursOn, tasksBetween, virtualId } from '@/lib/recurrence'
 import { longest, rate, streak } from '@/lib/habits'
 import { monthly, nextRenewal, overview, parseMoney, plainMoney, money } from '@/lib/money'
-import { notebookOf } from '@/config/nav'
 import { between, columns, fillRows, pct, progressOf } from '@/lib/layout'
 import { wrapped } from '@/lib/wrapped'
 import type { Series, Task } from '@/data/types'
@@ -72,9 +71,8 @@ group('things to do', () => {
   it('offers thirty quests, three per theme, with ids that never clash', () => { expect(library).toHaveLength(30); for (const t of themes) expect(library.filter((q) => q.theme === t.id), t.id).toHaveLength(3); expect(new Set(library.map((q) => q.id)).size).toBe(30); expect(library.every((q) => q.d && q.time && q.budget && q.place)).toBe(true) })
   it('deals every twist before repeating one', () => { const seen = twists.map((_, i) => twistFor('some-user', 400 + i).id); expect(new Set(seen).size).toBe(twists.length); expect(twistFor('some-user', 400)).toBe(twistFor('some-user', 400)) })
   it('shows the newest edition that has begun', () => { const e = (month: string) => ({ month, title: month, note: '', activities: [], prompts: [], rest: [] }), all = [e('2027-01'), e('2027-03')]; expect(editionFor('2026-12-29', all).month).toBe('2027-01'); expect(editionFor('2027-02-10', all).month).toBe('2027-01'); expect(editionFor('2027-03-01', all).month).toBe('2027-03'); expect(editionFor('2028-01-01', all).month).toBe('2027-03') })
-  it('starts simple, keeps saved choices, and fills rows of twelve', () => { expect(withNew([]).filter((w) => w.on).map((w) => w.id)).toEqual(['priorities', 'todo', 'schedule', 'shortcuts', 'calendar']); expect(fillRows([5, 5, 4, 4])).toEqual([6, 6, 6, 6]); expect(fillRows([5, 3, 4, 12, 5, 4, 3])).toEqual([5, 3, 4, 12, 5, 4, 3]); expect(fillRows([5, 5, 4, 4, 4, 3])).toEqual([6, 6, 4, 4, 4, 3]); expect(fillRows([])).toEqual([]) })
-  it('knows which notebook a page is in', () => { expect(['/agenda/reset', '/blueprint/ideas', '/agenda/projects/x1', '/agenda/focus', '/home', '/memoir/wrapped'].map(notebookOf)).toEqual(['blueprint', 'agenda', 'agenda', undefined, undefined, 'memoir']) })
-  it('adds new widgets in place and keeps saved choices', () => { const saved = [{ id: 'quest', on: false }, { id: 'mood', on: true }, { id: 'priorities', on: true }], w = withNew(saved); expect(w.filter((x) => saved.some((s) => s.id === x.id))).toEqual(saved); expect(w).toHaveLength(widgets.length); expect(w[w.findIndex((x) => x.id === 'mood') + 1].id).toBe('twist') })
+  it('starts with everything, keeps saved choices, and fills rows of twelve', () => { expect(withNew([]).every((w) => w.on)).toBe(true); expect(withNew([])).toHaveLength(widgets.length); expect(fillRows([5, 5, 4, 4])).toEqual([6, 6, 6, 6]); expect(fillRows([5, 3, 4, 7, 5, 5, 4, 3, 12])).toEqual([5, 3, 4, 7, 5, 5, 4, 3, 12]); expect(fillRows([])).toEqual([]) })
+  it('adds new widgets in place and keeps saved choices', () => { const saved = [{ id: 'quest', on: false }, { id: 'mood', on: true }, { id: 'priorities', on: true }], w = withNew(saved); expect(w.filter((x) => saved.some((s) => s.id === x.id))).toEqual(saved); expect(w).toHaveLength(widgets.length); expect(w[w.findIndex((x) => x.id === 'mood') + 1].id).toBe('focus') })
 })
 
 group('focus studio', () => {

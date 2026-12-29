@@ -1,6 +1,6 @@
 /** The pieces that make Premium visible: the button in the top bar, the Home banner, the previews inside sections, and one waitlist window they all open. */
 import { ChevronDown, X } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router'
 import { saveProfile, useProfile } from '@/auth/session'
 import { code, peeks, premium, rooms, type Place } from '@/config/premium'
@@ -9,7 +9,7 @@ import { cx, Dialog, IconBtn } from '@/ui/kit'
 import { Buddy } from '@/ui/Buddy'
 import { Pixel } from '@/ui/pixel'
 import { today } from '@/lib/dates'
-import { ask, asking, bannerHidden, track, VISITS, useWaitlist } from './state'
+import { ask, asking, bannerHidden, track, useWaitlist } from './state'
 import { Waitlist } from './Waitlist'
 const Soon = () => <span className="soon">Coming soon</span>
 export const PremiumButton = () => <Link to="/premium" className="prem-btn" aria-label="Premium, coming soon" onClick={() => track('click', 'top-bar')}><Pixel name="sparkle" size={16} /><span>Premium</span></Link>
@@ -19,7 +19,7 @@ function Join({ place, item, quiet }: { place: string; item?: string; quiet?: bo
   return joined ? <span className="prem-in"><Pixel name="heart" size={15} />You’re on the list</span> : <button type="button" className={cx('prem-cta', quiet && 'quiet')} onClick={() => ask(place, item)}>Join the waitlist</button>
 }
 export function PremiumBanner() {
-  const p = useProfile(), { joined, known } = useWaitlist(), [due] = useState((p.premium?.visits ?? 0) >= VISITS); if (!due || !known || joined || bannerHidden(p)) return null
+  const p = useProfile(), { joined, known } = useWaitlist(); if (!known || joined || bannerHidden(p)) return null
   return <section className="prem-banner" aria-label="Premium is coming soon"><div className="prem-strip" aria-hidden="true">{rooms.slice(1, 3).map((r) => <img key={r.id} src={r.art} alt="" />)}</div>
     <div className="prem-words"><h2>Premium is on its way <Soon /></h2><p>New rooms to focus in, guided journeys and a bigger wardrobe for your journal.</p></div>
     <div className="prem-acts"><Join place="home" /><Link to="/premium" onClick={() => track('click', 'home')}>See what’s coming</Link></div><IconBtn className="sm" label="Hide this for a month" onClick={() => void saveProfile(p, { premium: { ...p.premium, hid: today() } }).catch(() => {})}><X size={15} /></IconBtn></section>
