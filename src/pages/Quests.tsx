@@ -9,6 +9,7 @@ import type { Row } from '@/data/types'
 import { addDays, fmtFull, relDay, today } from '@/lib/dates'
 import { Btn, Card, Dialog, Empty, IconBtn, Page, tint } from '@/ui/kit'
 import { edit } from '@/ui/editor'
+import { Peek } from '@/premium/Premium'
 import { Pixel } from '@/ui/pixel'
 import { toast } from '@/ui/toast'
 import { useAdd, useOpen } from './Today'
@@ -26,6 +27,7 @@ export function Quests() {
   const drop = (q: { id: string; t: string }) => void db.insert('quests', { title: q.t, suggestion: q.id, status: 'dismissed' }).catch(() => {}), keep = (q: { id: string; t: string }) => void saveQuest(q.t, q.id).then(() => toast('Saved to your quests')).catch(() => {})
   return <Page title="Side Quests" note="Small adventures for an ordinary week. Completely optional; that is the point." tables={['quests']} action={<Btn kind="main" onClick={() => editQ()}><Plus size={16} />Quest</Btn>}>
     <Card shape="window" color="yellow" art="key" title="On the go">{act.length ? <ul className="rows quest-rows">{act.map((q) => { const l = lib.get(q.suggestion); return <li key={q.id} className="row between"><button type="button" className="row-btn" style={tint('yellow')} onClick={() => editQ(q)}><i className="rule" /><span><b>{q.title}</b><small>{q.scheduled_on ? relDay(q.scheduled_on) : 'Saved for whenever'}{l && `, ${l.time.toLowerCase()}`}</small></span></button><span className="row"><Btn className="sm" onClick={() => scheduleQuest(q.title, q.suggestion, { ...q, scheduled_on: q.scheduled_on ?? addDays(today(), 1) })}>{q.scheduled_on ? 'Move' : 'Schedule'}</Btn><Btn className="sm" kind="main" onClick={() => set({ done: q.id })}>Did it</Btn></span></li> })}</ul> : <Empty small art="key" title="Nothing saved yet" text="Save one from the library, or invent your own." />}</Card>
+    <Peek place="quests" />
     {p.show_quest_ideas ? <>
       {mine.length > 0 && <Card shape="folder" color="pink" art="crown" title={`For ${archetype(p.archetype)!.title}`}><ul className="ideas-list">{mine.map((q) => <li key={q.id}><span>{q.t}</span><Btn className="sm" onClick={() => keep(q)}>Save</Btn><IconBtn className="sm" label={`Dismiss: ${q.t}`} onClick={() => drop(q)}><X size={14} /></IconBtn></li>)}</ul></Card>}
       <section className="lib" aria-labelledby="lib-h"><div className="lib-top"><h2 id="lib-h">The library</h2><Btn className="sm" onClick={() => void saveProfile(p, { show_quest_ideas: false }).catch(() => {})}>Hide ideas</Btn></div>

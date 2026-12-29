@@ -10,6 +10,8 @@ import { celebrate, newEvent, newTask } from '@/data/tasks'
 import { hush, playing } from '@/lib/ambience'
 import { fmtLong, today } from '@/lib/dates'
 import { MiniJournal } from '@/journal/Journal'
+import { PremiumButton, PremiumWindow } from '@/premium/Premium'
+import { track } from '@/premium/state'
 import { Boundary, Btn, cx, IconBtn, tint } from '@/ui/kit'
 import { Pixel, type Art } from '@/ui/pixel'
 import { toast } from '@/ui/toast'
@@ -34,7 +36,7 @@ export function Shell() {
     <div className="stage"><TopBar />{isPreview && <p className="preview-note">Preview mode. Your changes stay in this browser and are not backed up.</p>}
       <div className="stage-in"><main id="main" ref={main} tabIndex={-1}><SubNav path={loc.pathname} /><Boundary k={loc.pathname}><Suspense fallback={<Loading />}><Outlet /></Suspense></Boundary></main>{rail && <aside className="rail" aria-label="Calendar and upcoming"><MiniCal /><Upcoming /><Deadlines /></aside>}</div></div>
     <nav className="bottom" aria-label="Main"><NavLink to="/home"><HomeIcon size={20} />Home</NavLink><NavLink to="/agenda/today"><Sun size={20} />Today</NavLink><QuickAdd mobile /><NavLink to="/memoir/journal"><NotebookPen size={20} />Journal</NavLink><button type="button" aria-expanded={menu} onClick={() => setMenu(true)}><Menu size={20} />Menu</button></nav>
-    <Search /><Companion />
+    <Search /><PremiumWindow /><Companion />
   </div>
 }
 function Nav() {
@@ -43,7 +45,7 @@ function Nav() {
     {nav.map((n, i) => { const b = p.notebooks[i], shut = p.nav_collapsed.includes(n.base); return <section key={n.base} style={tint(b.color)}><button type="button" className="nav-tab" aria-expanded={!shut} onClick={() => toggle(n.base)}><span>{b.name}</span><ChevronDown size={15} /></button>{!shut && <><ul>{n.items.filter((x) => !x.more).map((x) => <li key={x.to}><Item x={x} at={at} /></li>)}</ul><More items={n.items.filter((x) => x.more)} at={at} open={p.nav_collapsed.includes(`more-${n.base}`)} toggle={() => toggle(`more-${n.base}`)} /></>}</section> })}
     <div className="nav-places">{places.map((x) => <Item key={x.to} x={x} at={at} />)}</div></nav>
 }
-const Item = ({ x, at }: { x: NavItem; at: string }) => <NavLink to={x.to} className={({ isActive }) => (isActive || x.group?.some(([to]) => to === at) ? 'active' : '')}><Pixel name={x.art} size={16} />{x.name}</NavLink>
+const Item = ({ x, at }: { x: NavItem; at: string }) => <NavLink to={x.to} onClick={x.to === '/premium' ? () => track('click', 'menu') : undefined} className={({ isActive }) => (isActive || x.group?.some(([to]) => to === at) ? 'active' : '')}><Pixel name={x.art} size={16} />{x.name}</NavLink>
 /** Pages that are kept but not on show. Opens by itself when you are on one of them; the choice is remembered. */
 function More({ items, at, open, toggle }: { items: NavItem[]; at: string; open: boolean; toggle: () => void }) {
   if (!items.length) return null
@@ -55,7 +57,7 @@ function SubNav({ path }: { path: string }) { const g = groupOf(path); return g 
 function TopBar() {
   const p = useProfile(), sound = playing.use(), t = timer.use(), run = !!t && (t.endsAt != null || t.left < t.planned); useTick(!!t?.endsAt)
   return <header className="top"><button type="button" className="search-btn" onClick={() => searchOpen.set(true)}><SearchIcon size={16} /><span>Search your planner</span><kbd>Ctrl K</kbd></button><span className="top-date">{fmtLong(today())}</span>
-    {run && <Link to="/agenda/focus" className="top-timer" aria-label="Open the Focus Studio"><Pixel name="clock" size={16} />{clock(leftOf(t))}</Link>}{sound && <IconBtn label="Turn the café sounds off" onClick={hush}><Volume2 size={18} /></IconBtn>}<ReminderBell /><QuickAdd /><Link to="/personalize" className="avatar" aria-label="Personalize your journal"><MiniJournal look={p} /></Link></header>
+    {run && <Link to="/agenda/focus" className="top-timer" aria-label="Open the Focus Studio"><Pixel name="clock" size={16} />{clock(leftOf(t))}</Link>}{sound && <IconBtn label="Turn the café sounds off" onClick={hush}><Volume2 size={18} /></IconBtn>}<ReminderBell /><PremiumButton /><QuickAdd /><Link to="/personalize" className="avatar" aria-label="Personalize your journal"><MiniJournal look={p} /></Link></header>
 }
 export async function newEntry(go: (to: string) => void, init: { kind?: string; prompt?: string; title?: string } = {}) { try { const e = await db.insert('journal_entries', { day: today(), ...init }); go(`/memoir/journal?open=${e.id}`) } catch { /* toast offers retry */ } }
 function QuickAdd({ mobile }: { mobile?: boolean }) {

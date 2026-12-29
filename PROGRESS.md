@@ -10,7 +10,7 @@
 - [x] Blueprint: vision board, goals, learning, ideas, life audit, money, evidence
 - [x] Memoir: journal, letters, wellbeing, library, cinema, quotes, soundtrack, experiences, quests, museum, Wrapped and image export
 - [x] Settings, companion, export with photos, account deletion
-- [x] Row level security and private storage, two accounts, all 57 tables
+- [x] Row level security and private storage, two accounts, all 58 tables
 - [x] Phone layout, keyboard basics, reduced motion, automated accessibility scan
 - [x] Refinement: Playfair Display and DM Sans, five photographed charms, seven wallpapers plus theme checks, character portraits
 - [x] Production build under the deployment security headers
@@ -20,6 +20,7 @@
 - [x] Phase 2: Side Quests library (30), Plot Twist, Bad Day Reset, Monthly Edit
 - [x] Phase 3: Focus Studio (Corner Café, Pomodoro, espresso shot, drinks, stamps, sounds, full screen), My Life in Chapters
 - [x] Phase 4: My Collection (points, showing up, 18 achievements, 6 earned charms, weekly challenge, café stamps), full checks
+- [x] Premium made visible: top button, Home banner, previews in seven sections, one-time invitation, counts without planner content
 
 ## Built, not covered by an automated test
 - [ ] Changing the account email address

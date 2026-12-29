@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { db, peek, useRows } from '@/data/db'
 import type { Row } from '@/data/types'
 import { fmtFull, fmtMonth, monthOf, today } from '@/lib/dates'
+import { Peek } from '@/premium/Premium'
 import { ask, Btn, Chip, cx, Dialog, Empty, IconBtn, Page, Tabs, tint } from '@/ui/kit'
 import { CategorySelect } from '@/ui/editor'
 import { deleteMedia, Img, uploadImage } from '@/ui/image'
@@ -15,7 +16,7 @@ export function Museum() {
   return <Page title="The Museum of Memories" tables={['memories', 'media_links', 'media', 'categories']} action={<><Tabs label="View" value={view} onChange={setView} options={[['scrapbook', 'Scrapbook'], ['grid', 'Grid'], ['timeline', 'Timeline']]} /><Btn kind="main" onClick={() => setOpen('new')}><Plus size={16} />Memory</Btn></>}>
     {all.length > 0 && <div className="filters"><CategorySelect kind="memory" value={cat} onChange={setCat} all="All rooms" /><select aria-label="Year" value={y} onChange={(e) => setY(e.target.value)}><option value="">All years</option>{years.map((x) => <option key={x}>{x}</option>)}</select></div>}
     {!l.length ? <Empty art="camera" title={all.length ? 'Nothing in this room' : 'Your museum opens today'} text={all.length ? undefined : 'Hang the first picture. It does not need to be a big day.'} action={all.length ? undefined : <Btn kind="main" onClick={() => setOpen('new')}>Add a memory</Btn>} /> : view === 'timeline' ? <div className="timeline-list">{[...new Set(l.map((m) => monthOf(m.day)))].map((k) => <section key={k}><h2>{fmtMonth(k)}</h2>{l.filter((m) => monthOf(m.day) === k).map(card)}</section>)}</div> : <div className={view === 'grid' ? 'mem-grid' : 'scrapbook'}>{l.map(card)}</div>}
-    {open && <Edit key={open === 'new' ? 'new' : open.id} m={open === 'new' ? null : open} close={() => setOpen(null)} />}</Page>
+    {open && <Edit key={open === 'new' ? 'new' : open.id} m={open === 'new' ? null : open} close={() => setOpen(null)} />}<Peek place="memoir" /></Page>
 }
 function Edit({ m, close }: { m: M | null; close: () => void }) {
   const old = useRows('media_links').filter((l) => l.memory_id === m?.id && m), [v, setV] = useState({ caption: m?.caption ?? '', day: m?.day ?? today(), location: m?.location ?? '', category_id: m?.category_id ?? null, reflection: m?.reflection ?? '' }), [files, setFiles] = useState<{ f: File; url: string }[]>([]), [gone, setGone] = useState<string[]>([]), [err, setErr] = useState(''), [busy, setBusy] = useState(false), set = (x: Partial<typeof v>) => setV({ ...v, ...x }), touched = files.length > 0 || gone.length > 0 || v.caption !== (m?.caption ?? '') || v.reflection !== (m?.reflection ?? '')

@@ -669,6 +669,20 @@ isOneToOne: false
       referencedColumns: ["user_id","id"]
     }
                   ]
+                },"premium_events": {
+                  Row: {
+                    "created_at": string,"id": string,"item": string,"kind": string,"place": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"item"?: string,"kind": string,"place": string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"item"?: string,"kind"?: string,"place"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"premium_waitlist": {
                   Row: {
                     "created_at": string,"email": string,"id": string,"interest": string,"updated_at": string,"user_id": string
@@ -685,14 +699,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "archetype": string,"background": string,"browser_notifications": boolean,"charms": NonNullable<Json>,"collection": NonNullable<Json>,"companion": string,"companion_breaks": boolean,"companion_name": string,"cover": string,"cover_color": string,"created_at": string,"currency": string,"day_starts_at": number,"default_reminder": number,"elastic": string,"focus_minutes": number,"hour12": boolean,"id": string,"initials": string,"locale": string,"long_break": number,"long_every": number,"manifestation": string,"manifesto": string,"nav_collapsed": NonNullable<Json>,"notebooks": NonNullable<Json>,"onboarded_at": string | null,"personal_title": string,"preferred_name": string,"reminders_on": boolean,"short_break": number,"show_quest_ideas": boolean,"studio": NonNullable<Json>,"theme": string,"updated_at": string,"user_id": string,"week_starts_on": number,"widgets": NonNullable<Json>
+                    "archetype": string,"background": string,"browser_notifications": boolean,"charms": NonNullable<Json>,"collection": NonNullable<Json>,"companion": string,"companion_breaks": boolean,"companion_name": string,"cover": string,"cover_color": string,"created_at": string,"currency": string,"day_starts_at": number,"default_reminder": number,"elastic": string,"focus_minutes": number,"hour12": boolean,"id": string,"initials": string,"locale": string,"long_break": number,"long_every": number,"manifestation": string,"manifesto": string,"nav_collapsed": NonNullable<Json>,"notebooks": NonNullable<Json>,"onboarded_at": string | null,"personal_title": string,"preferred_name": string,"premium": NonNullable<Json>,"reminders_on": boolean,"short_break": number,"show_quest_ideas": boolean,"studio": NonNullable<Json>,"theme": string,"updated_at": string,"user_id": string,"week_starts_on": number,"widgets": NonNullable<Json>
                   }
                   ComputedFields: never
                   Insert: {
-                    "archetype"?: string,"background"?: string,"browser_notifications"?: boolean,"charms"?: NonNullable<Json>,"collection"?: NonNullable<Json>,"companion"?: string,"companion_breaks"?: boolean,"companion_name"?: string,"cover"?: string,"cover_color"?: string,"created_at"?: string,"currency"?: string,"day_starts_at"?: number,"default_reminder"?: number,"elastic"?: string,"focus_minutes"?: number,"hour12"?: boolean,"id"?: string,"initials"?: string,"locale"?: string,"long_break"?: number,"long_every"?: number,"manifestation"?: string,"manifesto"?: string,"nav_collapsed"?: NonNullable<Json>,"notebooks"?: NonNullable<Json>,"onboarded_at"?: string | null,"personal_title"?: string,"preferred_name"?: string,"reminders_on"?: boolean,"short_break"?: number,"show_quest_ideas"?: boolean,"studio"?: NonNullable<Json>,"theme"?: string,"updated_at"?: string,"user_id"?: string,"week_starts_on"?: number,"widgets"?: NonNullable<Json>
+                    "archetype"?: string,"background"?: string,"browser_notifications"?: boolean,"charms"?: NonNullable<Json>,"collection"?: NonNullable<Json>,"companion"?: string,"companion_breaks"?: boolean,"companion_name"?: string,"cover"?: string,"cover_color"?: string,"created_at"?: string,"currency"?: string,"day_starts_at"?: number,"default_reminder"?: number,"elastic"?: string,"focus_minutes"?: number,"hour12"?: boolean,"id"?: string,"initials"?: string,"locale"?: string,"long_break"?: number,"long_every"?: number,"manifestation"?: string,"manifesto"?: string,"nav_collapsed"?: NonNullable<Json>,"notebooks"?: NonNullable<Json>,"onboarded_at"?: string | null,"personal_title"?: string,"preferred_name"?: string,"premium"?: NonNullable<Json>,"reminders_on"?: boolean,"short_break"?: number,"show_quest_ideas"?: boolean,"studio"?: NonNullable<Json>,"theme"?: string,"updated_at"?: string,"user_id"?: string,"week_starts_on"?: number,"widgets"?: NonNullable<Json>
                   }
                   Update: {
-                    "archetype"?: string,"background"?: string,"browser_notifications"?: boolean,"charms"?: NonNullable<Json>,"collection"?: NonNullable<Json>,"companion"?: string,"companion_breaks"?: boolean,"companion_name"?: string,"cover"?: string,"cover_color"?: string,"created_at"?: string,"currency"?: string,"day_starts_at"?: number,"default_reminder"?: number,"elastic"?: string,"focus_minutes"?: number,"hour12"?: boolean,"id"?: string,"initials"?: string,"locale"?: string,"long_break"?: number,"long_every"?: number,"manifestation"?: string,"manifesto"?: string,"nav_collapsed"?: NonNullable<Json>,"notebooks"?: NonNullable<Json>,"onboarded_at"?: string | null,"personal_title"?: string,"preferred_name"?: string,"reminders_on"?: boolean,"short_break"?: number,"show_quest_ideas"?: boolean,"studio"?: NonNullable<Json>,"theme"?: string,"updated_at"?: string,"user_id"?: string,"week_starts_on"?: number,"widgets"?: NonNullable<Json>
+                    "archetype"?: string,"background"?: string,"browser_notifications"?: boolean,"charms"?: NonNullable<Json>,"collection"?: NonNullable<Json>,"companion"?: string,"companion_breaks"?: boolean,"companion_name"?: string,"cover"?: string,"cover_color"?: string,"created_at"?: string,"currency"?: string,"day_starts_at"?: number,"default_reminder"?: number,"elastic"?: string,"focus_minutes"?: number,"hour12"?: boolean,"id"?: string,"initials"?: string,"locale"?: string,"long_break"?: number,"long_every"?: number,"manifestation"?: string,"manifesto"?: string,"nav_collapsed"?: NonNullable<Json>,"notebooks"?: NonNullable<Json>,"onboarded_at"?: string | null,"personal_title"?: string,"preferred_name"?: string,"premium"?: NonNullable<Json>,"reminders_on"?: boolean,"short_break"?: number,"show_quest_ideas"?: boolean,"studio"?: NonNullable<Json>,"theme"?: string,"updated_at"?: string,"user_id"?: string,"week_starts_on"?: number,"widgets"?: NonNullable<Json>
                   }
                   Relationships: [
                     
@@ -1112,7 +1126,15 @@ isOneToOne: false
                 }
           }
           Views: {
-            [_ in never]: never
+            "premium_summary": {
+                  Row: {
+                    "detail": string | null,"measure": string | null,"people": number | null,"total": number | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
+                  ]
+                }
           }
           Functions: {
             "delete_my_account":

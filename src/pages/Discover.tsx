@@ -6,6 +6,8 @@ import { twistFor } from '@/config/quests'
 import { db, useRows, userId } from '@/data/db'
 import { diff, fmt, relDay, today } from '@/lib/dates'
 import { Btn, Card } from '@/ui/kit'
+import { Hint } from '@/premium/Premium'
+import { track } from '@/premium/state'
 import { Pixel } from '@/ui/pixel'
 import { local } from '@/ui/store'
 import { toast } from '@/ui/toast'
@@ -16,6 +18,7 @@ export function PlotTwist() {
   return <Card color="lilac" art="sparkle" title="Plot Twist" className="twist">
     {!open ? <button type="button" className="twist-shut" onClick={() => { local.set(key, t); setSeen(t) }}><Pixel name="key" size={38} /><b>Reveal today’s twist</b><small>One small surprise a day</small></button>
       : <div className="twist-open"><p className="hand big" role="status">{tw.t}</p>{row?.status === 'done' ? <p><b>Done.</b> <span className="muted">A new one arrives tomorrow.</span></p> : <>{row && <small className="muted">{row.scheduled_on ? relDay(row.scheduled_on) : 'Saved to your side quests'}</small>}<span className="row wrap"><Btn className="sm" kind="main" onClick={() => void did()}>I did it</Btn>{!row && <Btn className="sm" onClick={() => void saveQuest(tw.t, sug).catch(() => {})}>Save for later</Btn>}<Btn className="sm" onClick={() => scheduleQuest(tw.t, sug, row && { ...row, scheduled_on: row.scheduled_on ?? t })}>{row?.scheduled_on ? 'Move' : 'Schedule'}</Btn></span></>}</div>}
+    <Hint place="plot-twist" item="plot-twist-extra-draws" name="More Plot Twists">Draw another twist, or choose what kind you like</Hint>
     {finishing && <Done q={finishing} close={() => setFin(null)} />}</Card>
 }
 export function MonthlyEdit() {
@@ -24,5 +27,5 @@ export function MonthlyEdit() {
   return <Card color="blue" art="letter" title={now ? `The ${fmt(t, { month: 'long' })} Edit` : 'The Monthly Edit'} className="edition"><div className="ed"><div className="ed-top"><h3>{e.title}</h3><p>{e.note}</p></div>
     <ul className="ed-acts">{e.activities.map((a) => { const id = `edit:${e.month}:${a.id}`, q = quests.find((x) => x.suggestion === id); return <li key={a.id}><span><b>{a.t}</b><small>{a.d}</small></span>{q ? <Link to={q.status === 'active' ? `/memoir/quests?done=${q.id}` : '/memoir/quests'} className="small">{q.status === 'active' ? 'I did it' : 'Done'}</Link> : <Btn className="sm" aria-label={`Save: ${a.t}`} onClick={() => void saveQuest(a.t, id).then(() => toast('Saved to your quests')).catch(() => {})}>Save</Btn>}</li> })}</ul>
     <ul className="ed-asks">{e.prompts.map((x) => <li key={x}><span className="hand">{x}</span><Btn className="sm" aria-label={`Write about: ${x}`} onClick={() => void write(x)}>Write</Btn></li>)}</ul>
-    <p className="ed-rest"><span className="soon">Coming soon</span><span>The full edition, with Premium: {e.rest.join(', ').toLowerCase()}.</span><Link to="/premium">See more</Link></p></div></Card>
+    <p className="ed-rest"><span className="soon">Coming soon</span><span>The full edition, with Premium: {e.rest.join(', ').toLowerCase()}.</span><Link to="/premium#monthly-edit" onClick={() => track('click', 'monthly-edit', 'monthly-edit')}>See more</Link></p></div></Card>
 }

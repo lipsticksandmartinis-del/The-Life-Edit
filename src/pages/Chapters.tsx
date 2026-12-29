@@ -8,6 +8,7 @@ import { fmt, fmtFull, fmtMonth, today } from '@/lib/dates'
 import { ask, Btn, cx, Dialog, Empty, IconBtn, Page, Tabs, Tick, tint } from '@/ui/kit'
 import { edit } from '@/ui/editor'
 import { deleteMedia, Img, uploadImage } from '@/ui/image'
+import { Peek } from '@/premium/Premium'
 import { Pixel, type Art } from '@/ui/pixel'
 import { toast } from '@/ui/toast'
 import { useAdd } from './Today'
@@ -32,7 +33,7 @@ export function Chapters() {
   const all = inOrder(useRows('chapters')), items = useRows('chapter_items'), go = useNavigate(), add = () => editC(undefined, (c) => void go(`/memoir/chapters/${c.id}`)); useAdd(add)
   return <Page title="My Life in Chapters" note="Give a season of your life a name, then keep what belongs to it together." tables={['chapters', 'chapter_items', 'media']} action={<Btn kind="main" onClick={add}><Plus size={16} />Chapter</Btn>}>
     {all.length ? <div className="chapters">{all.map((c, i) => { const n = items.filter((x) => x.chapter_id === c.id).length; return <Link key={c.id} to={`/memoir/chapters/${c.id}`} className="chapter" style={tint(c.color)}><div className="chapter-cover">{c.media_id ? <Img id={c.media_id} alt="" /> : <Pixel name="book" size={52} />}</div><div><small>{nth(i)}</small><h2>{c.title}</h2><p>{span(c)}</p><p className="muted">{n ? `${n} ${n === 1 ? 'page' : 'pages'} kept` : 'Nothing kept yet'}</p></div></Link> })}</div>
-      : <Empty art="book" title="What would you call the part you are living now?" text="The new city. The quiet year. After the exams. You can change the name as often as you like." action={<Btn kind="main" onClick={add}>Name your first chapter</Btn>} />}</Page>
+      : <Empty art="book" title="What would you call the part you are living now?" text="The new city. The quiet year. After the exams. You can change the name as often as you like." action={<Btn kind="main" onClick={add}>Name your first chapter</Btn>} />}<Peek place="memoir" /></Page>
 }
 export function Chapter() {
   const { id } = useParams(), all = inOrder(useRows('chapters')), c = all.find((x) => x.id === id), items = useRows('chapter_items').filter((x) => x.chapter_id === id), things = useThings(), go = useNavigate(), [picking, setPicking] = useState(false), [busy, setBusy] = useState(false)

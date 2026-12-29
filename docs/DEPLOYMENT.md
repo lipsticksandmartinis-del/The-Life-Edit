@@ -55,7 +55,10 @@ Run these in the Supabase SQL Editor **before** the new version goes live, in or
 2. `supabase/migrations/20270104000000_rituals.sql`
 3. `supabase/migrations/20270105000000_studio_and_chapters.sql`
 4. `supabase/migrations/20270106000000_collection.sql`
+5. `supabase/migrations/20270107000000_premium_interest.sql`
 
 **Reading the waitlist:** Supabase, Table Editor, `premium_waitlist`, Export, CSV. Each row has the email, the date joined (`created_at`) and what they are most excited about (`interest`). It holds personal data: keep downloads private and use them only to announce Premium.
+
+**Which Premium features people want:** Supabase, Table Editor, `premium_summary`. It lists how many people are on the waitlist, what they are most excited about, which Premium buttons are pressed and from where, which planned features are opened, and where people joined from. `total` counts presses, `people` counts different accounts. It holds no names and no planner content. Say in the privacy policy that these presses are recorded with the account.
 
 **A new Monthly Edit:** add an entry to `src/config/monthly.ts` with its month. It appears by itself when that month begins.

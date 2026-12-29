@@ -2,7 +2,7 @@
 import pg from 'pg'; import { writeFileSync } from 'node:fs'
 const c = new pg.Client(process.env.DB_URL ?? 'postgresql://postgres:postgres@127.0.0.1:54322/postgres'); await c.connect()
 const q = async (s) => (await c.query(s)).rows, meta = {}
-for (const r of await q(`select table_name t, column_name n, column_default d, udt_name u, is_nullable = 'YES' nul from information_schema.columns where table_schema = 'public' order by table_name, ordinal_position`)) {
+for (const r of await q(`select table_name t, column_name n, column_default d, udt_name u, is_nullable = 'YES' nul from information_schema.columns where table_schema = 'public' and table_name in (select tablename from pg_tables where schemaname = 'public') order by table_name, ordinal_position`)) {
   const m = (meta[r.t] ??= { cols: [], defaults: {}, fks: [], uniques: [] }); m.cols.push(r.n)
   if (['id', 'user_id', 'created_at', 'updated_at'].includes(r.n)) continue
   if (r.d == null) { if (r.nul) m.defaults[r.n] = null; continue }

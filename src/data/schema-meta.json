@@ -943,6 +943,22 @@
    ]
   ]
  },
+ "premium_events": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "kind",
+   "place",
+   "item"
+  ],
+  "defaults": {
+   "item": ""
+  },
+  "fks": [],
+  "uniques": []
+ },
  "premium_waitlist": {
   "cols": [
    "id",
@@ -999,7 +1015,8 @@
    "onboarded_at",
    "background",
    "studio",
-   "collection"
+   "collection",
+   "premium"
   ],
   "defaults": {
    "preferred_name": "",
@@ -1048,7 +1065,8 @@
    "onboarded_at": null,
    "background": "",
    "studio": {},
-   "collection": {}
+   "collection": {},
+   "premium": {}
   },
   "fks": [],
   "uniques": [
