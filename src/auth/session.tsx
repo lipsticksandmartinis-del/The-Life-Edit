@@ -51,7 +51,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   return <Ctx value={value}>{children}</Ctx>
 }
 const fallback = { ...toProfileSafe(), id: '', user_id: '', created_at: '', updated_at: '' }
-function toProfileSafe() { return { ...toProfile(draft.get()), manifesto: '', theme: 'dollhouse', background: '', nav_collapsed: [], day_starts_at: 7, reminders_on: true, browser_notifications: false, default_reminder: 10, focus_minutes: 25, short_break: 5, long_break: 15, long_every: 4, companion: '', companion_name: '', companion_breaks: false, show_quest_ideas: true, studio: {}, collection: {}, premium: {} } }
+function toProfileSafe() { return { ...toProfile(draft.get()), manifesto: '', theme: 'dollhouse', background: '', nav_collapsed: [], day_starts_at: 7, reminders_on: true, browser_notifications: false, default_reminder: 10, focus_minutes: 25, short_break: 5, long_break: 15, long_every: 4, companion: '', companion_name: '', companion_breaks: false, show_quest_ideas: true, studio: {}, collection: {}, premium: {}, buddy: {} } }
 export function useProfile(): Profile { return (useRows('profiles')[0] ?? fallback) as unknown as Profile }
 export const saveProfile = (p: Profile, patch: Partial<Profile>) => db.update('profiles', p.id, patch as unknown as Patch<'profiles'>)
 /** Keeps theme and date formats in step with the profile. */

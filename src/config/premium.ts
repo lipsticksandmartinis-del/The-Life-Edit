@@ -7,6 +7,7 @@ import type { Art } from '@/ui/pixel'
 /** What the Explore Premium page advertises. Nothing here is built yet, and the page says so. `id` is stored with a waitlist answer, so keep it when editing the words. */
 export const premium: { id: string; name: string; art: Art; color: string; text: string; items: string[] }[] = [
   { id: 'focus', name: 'Focus Studio', art: 'cup', color: 'blue', text: 'Five more rooms to disappear into, and a timer for every kind of concentration.', items: ['Deep Dive', 'Deadline Dash', 'Flow Session', 'Reading Hour', 'Gentle Start', 'Power Hour', 'Your own custom sessions'] },
+  { id: 'companion', name: 'A companion with character', art: 'cat', color: 'peach', text: 'The one you have stays free. Premium will give it a voice to match your archetype, and a wardrobe.', items: ['Archetype personalities', 'Daily briefings', 'Weekly reflections', 'Tailored routines', 'Challenges for you', 'Experience recommendations', 'Exclusive outfits', 'Seasonal collections'] },
   { id: 'archetypes', name: 'Archetype journeys', art: 'crown', color: 'pink', text: 'Guidance written for the person you are becoming. It suggests; you decide.', items: ['7 and 30-day journeys', 'Weekly challenges', 'Tailored priorities and routines', 'Journal prompts', 'Focus and quest recommendations'] },
   { id: 'quests', name: 'Side Quests, unabridged', art: 'shoe', color: 'yellow', text: 'The full library, matched to the time, budget and mood you actually have.', items: ['Every curated collection', 'Filter by time and budget', 'At home or out', 'Recommendations'] },
   { id: 'plot-twist', name: 'More Plot Twists', art: 'key', color: 'peach', text: 'Not feeling today’s surprise? Draw another, on your terms.', items: ['Extra draws', 'Your preferences'] },
@@ -23,7 +24,7 @@ export const rooms = [
 /** Stored with feature interest: the feature and the short name of the item, never anything a person typed. */
 export const code = (feature: string, item = '') => `${feature}-${item}`.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40)
 /** The previews inside each section. Each one shows a feature from the list above. */
-export type Place = 'focus' | 'archetype' | 'quests' | 'plot-twist' | 'memoir' | 'rituals' | 'personalize'
+export type Place = 'focus' | 'archetype' | 'quests' | 'plot-twist' | 'memoir' | 'rituals' | 'personalize' | 'companion'
 export const peeks: Record<Place, { feature: string; title: string; text: string; items: string[] }> = {
   focus: { feature: 'focus', title: 'Five more rooms, six more timers', text: 'The Corner Café stays free. Premium will add somewhere new to sit.', items: ['Deep Dive', 'Deadline Dash', 'Flow Session', 'Reading Hour', 'Gentle Start', 'Power Hour', 'Your own custom sessions'] },
   archetype: { feature: 'archetypes', title: 'A journey written for who you are becoming', text: 'Seven or thirty days of small, considered steps. It suggests; you decide.', items: ['7-day journeys', '30-day journeys', 'Weekly challenges', 'Tailored priorities and routines', 'Journal prompts'] },
@@ -32,4 +33,5 @@ export const peeks: Record<Place, { feature: string; title: string; text: string
   memoir: { feature: 'chapters', title: 'Your chapters, illustrated', text: 'Turn a season of your life into something you will want to look back on.', items: ['Visual timelines', 'Scrapbook layouts', 'Guided opening and closing reflections'] },
   rituals: { feature: 'rituals', title: 'The ritual library', text: 'Gentle, guided routines for whichever day you are having.', items: ['Slow Morning', 'Evening Edit', 'Monthly Reset', 'Fresh Start'] },
   personalize: { feature: 'wardrobe', title: 'An exclusive wardrobe for your journal', text: 'Everything you can wear today stays yours. Premium will add to the rail.', items: ['Covers', 'Charms', 'Backgrounds', 'Archetype charm sets'] },
+  companion: { feature: 'companion', title: 'A companion with more character', text: 'Everything it does today stays free. Premium will add a voice, a sense of occasion and a wardrobe.', items: ['Archetype personalities', 'Daily briefings', 'Weekly reflections', 'Tailored routines', 'Challenges for you', 'Experience recommendations', 'Exclusive outfits', 'Seasonal collections'] },
 }

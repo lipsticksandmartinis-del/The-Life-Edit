@@ -1016,7 +1016,8 @@
    "background",
    "studio",
    "collection",
-   "premium"
+   "premium",
+   "buddy"
   ],
   "defaults": {
    "preferred_name": "",
@@ -1066,7 +1067,8 @@
    "background": "",
    "studio": {},
    "collection": {},
-   "premium": {}
+   "premium": {},
+   "buddy": {}
   },
   "fks": [],
   "uniques": [

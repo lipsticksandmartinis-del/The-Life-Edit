@@ -56,6 +56,7 @@ Run these in the Supabase SQL Editor **before** the new version goes live, in or
 3. `supabase/migrations/20270105000000_studio_and_chapters.sql`
 4. `supabase/migrations/20270106000000_collection.sql`
 5. `supabase/migrations/20270107000000_premium_interest.sql`
+6. `supabase/migrations/20270108000000_companion.sql`
 
 **Reading the waitlist:** Supabase, Table Editor, `premium_waitlist`, Export, CSV. Each row has the email, the date joined (`created_at`) and what they are most excited about (`interest`). It holds personal data: keep downloads private and use them only to announce Premium.
 

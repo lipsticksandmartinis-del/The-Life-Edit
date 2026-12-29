@@ -22,8 +22,7 @@ export async function patchTask(t: Task, patch: Patch<'tasks'>): Promise<Task> {
   const { id: _i, user_id: _u, created_at: _c, updated_at: _p, sort: _s, ...rest } = t; return db.insert('tasks', { ...rest, sort: 0, ...patch })
 }
 export const setStatus = (t: Task, status: string) => patchTask(t, { status, completed_at: status === 'done' ? (t.completed_at ?? new Date().toISOString()) : null })
-export const toggleTask = async (t: Task) => { const done = t.status !== 'done'; await setStatus(t, done ? 'done' : 'todo').catch(() => {}); if (done) celebrate.set((n) => n + 1) }
-export const celebrate = store(0)
+export const toggleTask = async (t: Task) => { await setStatus(t, t.status !== 'done' ? 'done' : 'todo').catch(() => {}) }
 export async function moveTask(t: Task, day: Day | null) { await patchTask(t, { due_date: day }); if (!isVirtual(t.id)) { const p = peek('daily_priorities').filter((x) => x.task_id === t.id && x.day !== day); if (p.length) await db.remove('daily_priorities', p.map((x) => x.id)) } toast(day ? `Moved to ${fmt(day, { weekday: 'long', day: 'numeric', month: 'long' })}` : 'Date removed') }
 export async function removeTask(t: Task) {
   if (t.series_id) { if (isVirtual(t.id)) await patchTask(t, { skipped: true }); else await db.update('tasks', t.id, { skipped: true, status: 'todo', completed_at: null }); return }

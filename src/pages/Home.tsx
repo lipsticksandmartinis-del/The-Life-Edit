@@ -21,6 +21,8 @@ import { PremiumBanner } from '@/premium/Premium'
 import { Pixel, type Art } from '@/ui/pixel'
 import { arrayMove, Arrows, SortList } from '@/ui/sort'
 import { TaskRow } from './TaskRow'
+import { MoodFace, moodWords } from '@/ui/MoodFace'
+import { Adopt } from '@/shell/Companion'
 import { MonthlyEdit, PlotTwist } from './Discover'
 import { questsFor } from './Quests'
 
@@ -29,7 +31,7 @@ export function Home() {
   const p = useProfile(), h = new Date().getHours(), a = archetype(p.archetype), [editing, setEditing] = useState(false), [first] = p.preferred_name.split(' ')
   const prefs = useMemo(() => withNew(p.widgets), [p.widgets]), save = (w: typeof prefs) => void saveProfile(p, { widgets: w }).catch(() => {})
   return <div className="page home"><header className="hello"><Link to="/personalize" className="hello-journal" aria-label="Customize your journal"><MiniJournal look={p} /></Link><div><p className="hello-date">{fmtLong(today())}</p><h1>Good {h < 5 ? 'night' : h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening'}{first ? `, ${first}` : ''}</h1>{p.manifestation ? <p className="hand">{p.manifestation}</p> : <Link to="/personalize">Write your manifestation for the year</Link>}</div>
-    <div className="hello-side">{a && <Link to="/blueprint/archetype" className="arc-badge" style={{ '--a': a.palette[0], '--b': a.palette[1] } as React.CSSProperties}><ArcArt a={a} size={30} /><span>Currently: <b>{a.title}</b><small>{a.greeting}</small></span></Link>}<Btn className="sm" kind={editing ? 'main' : 'soft'} onClick={() => setEditing(!editing)}>{editing ? <><Check size={15} />Done</> : <><Pencil size={14} />Edit home</>}</Btn></div></header><PremiumBanner />
+    <div className="hello-side">{a && <Link to="/blueprint/archetype" className="arc-badge" style={{ '--a': a.palette[0], '--b': a.palette[1] } as React.CSSProperties}><ArcArt a={a} size={30} /><span>Currently: <b>{a.title}</b><small>{a.greeting}</small></span></Link>}<Btn className="sm" kind={editing ? 'main' : 'soft'} onClick={() => setEditing(!editing)}>{editing ? <><Check size={15} />Done</> : <><Pencil size={14} />Edit home</>}</Btn></div></header><PremiumBanner /><Adopt />
     <Ready tables={['profiles', 'tasks', 'task_series', 'daily_priorities', 'habits', 'habit_logs', 'habit_pauses', 'goals', 'milestones', 'events', 'time_blocks', 'wellbeing_days', 'sticky_notes', 'quests', 'journal_entries']}>
       {editing ? <Card title="Choose and order your widgets" className="w-edit"><SortList items={prefs} onMove={save} render={(w, handle) => { const m = widgets.find((x) => x.id === w.id)!, i = prefs.findIndex((x) => x.id === w.id); return <div className="charm-row">{handle}<Tick on={w.on} label={`Show ${m.name}`} onChange={(on) => save(prefs.map((x) => (x.id === w.id ? { ...x, on } : x)))} /><Pixel name={m.art} size={18} /><span>{m.name}</span><Arrows i={i} n={prefs.length} what={m.name} move={(to) => save(arrayMove(prefs, i, to))} /></div> }} /></Card>
         : <div className="grid">{prefs.filter((w) => w.on).map((w) => { const W = all[w.id]; return <div key={w.id} className={cx('cell', ['calendar', 'upcoming', 'deadlines'].includes(w.id) && 'in-rail')} style={{ '--w': widgets.find((x) => x.id === w.id)!.w } as React.CSSProperties}><W /></div> })}{!prefs.some((w) => w.on) && <Empty art="folder" title="A blank page" text="All your widgets are hidden." action={<Btn kind="main" onClick={() => setEditing(true)}>Choose widgets</Btn>} />}</div>}
@@ -48,12 +50,9 @@ function Progress() {
   const t = useTasks(today(), today()), done = t.filter((x) => x.status === 'done').length, v = pct(done, t.length)
   return <Card color="green" art="star" title="Today" className="center"><Ring value={v} size={112} label="Tasks done today">{t.length ? <><b>{v}%</b><small>{done} of {t.length}</small></> : <Pixel name="cup" size={38} />}</Ring><p className="muted small">{!t.length ? 'Nothing planned yet.' : v === 100 ? 'All done. Enjoy it.' : `${t.length - done} still open`}</p></Card>
 }
-const faces = ['Rough', 'Low', 'Okay', 'Good', 'Glowing'], power = ['Empty', 'Tired', 'Steady', 'Charged', 'Buzzing']
-export const moodWords = faces, energyWords = power
-export function MoodFace({ n, size = 34 }: { n: number; size?: number }) {
-  const c = ['blue', 'lilac', 'yellow', 'green', 'pink'][n - 1], m = ['M8 23q8-8 16 0', 'M9 22q7-4 14 0', 'M9 21h14', 'M8 19q8 7 16 0', 'M7 17q9 13 18 0z'][n - 1]
-  return <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1.5c4 0 5 2.500 8 4s6 3 6 7-2 5.500-2 9-3 6-6 7-4 2-6 2-3-1-6-2-6-3.500-6-7-2-5-2-9 3-5.500 6-7 4-4 8-4z" fill={`var(--${c})`} stroke="var(--ink)" strokeWidth="1.4" /><circle cx="11" cy="13" r="1.8" fill="var(--ink)" /><circle cx="21" cy="13" r="1.8" fill="var(--ink)" /><path d={m} fill={n === 5 ? 'var(--ink)' : 'none'} stroke="var(--ink)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-}
+const faces = moodWords, power = ['Empty', 'Tired', 'Steady', 'Charged', 'Buzzing']
+export const energyWords = power
+export { MoodFace, moodWords }
 export function Mood({ day = today() }: { day?: string }) {
   const r = useRows('wellbeing_days').find((x) => x.day === day), put = (x: Partial<Row<'wellbeing_days'>>) => void db.upsert('wellbeing_days', { day, ...x }, ['day']).catch(() => {})
   return <Card color="peach" art="smile" title="How are you?"><div className="moods" role="radiogroup" aria-label="Mood">{faces.map((f, i) => <button type="button" key={f} role="radio" aria-checked={r?.mood === i + 1} aria-label={f} title={f} onClick={() => put({ mood: r?.mood === i + 1 ? null : i + 1 })}><MoodFace n={i + 1} /></button>)}</div><div className="energy" role="radiogroup" aria-label="Energy">{power.map((f, i) => <button type="button" key={f} role="radio" aria-checked={r?.energy === i + 1} aria-label={f} title={f} className={cx((r?.energy ?? 0) > i && 'on')} onClick={() => put({ energy: r?.energy === i + 1 ? null : i + 1 })} />)}</div><p className="muted small">{r?.mood || r?.energy ? [r.mood && `Feeling ${faces[r.mood - 1].toLowerCase()}`, r.energy && `energy ${power[r.energy - 1].toLowerCase()}`].filter(Boolean).join(', ') : 'Tap a face, then fill the battery.'}</p>{r?.mood != null && r.mood <= 2 && day === today() && <Link to="/agenda/bad-day" className="small">Try the bad day reset</Link>}</Card>

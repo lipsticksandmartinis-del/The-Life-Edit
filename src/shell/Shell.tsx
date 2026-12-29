@@ -1,12 +1,11 @@
 import { ChevronDown, Home as HomeIcon, Menu, NotebookPen, Plus, Search as SearchIcon, Sun, Volume2, X } from 'lucide-react'
-import { AnimatePresence, motion } from 'motion/react'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { saveProfile, useProfile, useProfileEffects } from '@/auth/session'
 import { brand } from '@/config/brand'
 import { groupOf, nav, places, type NavItem } from '@/config/nav'
 import { db, isPreview, useLoad } from '@/data/db'
-import { celebrate, newEvent, newTask } from '@/data/tasks'
+import { newEvent, newTask } from '@/data/tasks'
 import { hush, playing } from '@/lib/ambience'
 import { fmtLong, today } from '@/lib/dates'
 import { MiniJournal } from '@/journal/Journal'
@@ -18,6 +17,7 @@ import { toast } from '@/ui/toast'
 import { Deadlines, MiniCal, Upcoming } from './rail'
 import { background } from '@/config/backgrounds'
 import { Backdrop } from './Backdrop'
+import { Companion } from './Companion'
 import { ReminderBell } from './Reminders'
 import { Search, searchOpen } from './Search'
 import { Keeper } from './Keeper'
@@ -67,12 +67,4 @@ function QuickAdd({ mobile }: { mobile?: boolean }) {
   const items: [string, Art, () => void][] = [['Task', 'pen', () => newTask()], ['Event', 'calendar', () => newEvent()], ['Journal entry', 'letter', () => void newEntry(go)], ['Expense', 'coin', () => void go('/blueprint/money?add=expense')], ['Memory', 'camera', () => void go('/memoir/museum?add=1')]]
   return <div className={cx('quick', mobile && 'mobile')} ref={box}><button type="button" className="quick-btn" aria-expanded={open} aria-label="Quick add" onClick={() => setOpen(!open)}><Plus size={mobile ? 24 : 17} />{!mobile && 'Add'}</button>
     {open && <div className="pop"><form onSubmit={(e) => { e.preventDefault(); void dump() }}><label className="vh" htmlFor={mobile ? 'dump-m' : 'dump'}>A quick thought</label><input id={mobile ? 'dump-m' : 'dump'} autoFocus placeholder="Drop a thought here" value={note} onChange={(e) => setNote(e.target.value)} /><Btn kind="main" className="sm" type="submit" disabled={!note.trim()}>Keep</Btn></form>{items.map(([n, a, f]) => <button type="button" key={n} onClick={() => { setOpen(false); f() }}><Pixel name={a} size={18} />{n}</button>)}</div>}</div>
-}
-/** Optional, small, and quiet: speaks only in answer to something, and never blocks anything. */
-function Companion() {
-  const p = useProfile(), n = celebrate.use(), [say, setSay] = useState(''), seen = useRef(-1)
-  useEffect(() => { if (!p.companion) return; if (seen.current === -1 || seen.current === n) { seen.current = n; const h = new Date().getHours(); setSay(`${h < 12 ? 'Morning' : h < 18 ? 'Hello' : 'Evening'}, ${p.preferred_name || 'you'}.`) } else { seen.current = n; setSay(['One less thing.', 'Look at you go.', 'Ticked and gone.', 'Proud of you.', 'Lovely work.'][n % 5]) } const t = setTimeout(() => setSay(''), 3600); return () => clearTimeout(t) }, [n, p.companion])
-  useEffect(() => { if (!p.companion || !p.companion_breaks) return; const i = setInterval(() => { if (!document.hidden) { setSay('Stretch break? Only if you fancy it.'); setTimeout(() => setSay(''), 8000) } }, 50 * 60_000); return () => clearInterval(i) }, [p.companion, p.companion_breaks])
-  if (!p.companion) return null
-  return <div className="companion"><AnimatePresence>{say && <motion.span role="status" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>{say}</motion.span>}</AnimatePresence><motion.button type="button" key={n} aria-label={`Say hello to ${p.companion_name || 'your companion'}`} animate={n ? { y: [0, -16, 0, -7, 0] } : {}} transition={{ duration: 0.7 }} onClick={() => { setSay(`${p.companion_name || 'Your companion'} is happy to see you.`); setTimeout(() => setSay(''), 2600) }}><Pixel name={p.companion as Art} size={58} /></motion.button></div>
 }

@@ -45,17 +45,20 @@ async function attempt<R>(t: Table, optimistic: () => void, write: () => Promise
     throw e
   }
 }
+/** Told about each single record after it is stored, so the companion can cheer without every page knowing about it. */
+export const saved = new Set<(t: Table, was: Record<string, unknown> | undefined, now: Record<string, unknown>) => void>()
+const tell = (t: Table, was: unknown, now: unknown) => { for (const f of saved) try { f(t, was as Record<string, unknown>, now as Record<string, unknown>) } catch { /* never in the way of saving */ } }
 let writes = 0; const latest = new Map<string, number>()
 export const db = {
-  async insert<T extends Table>(t: T, row: Insert<T>, quiet?: boolean): Promise<Row<T>> { return (await db.insertMany(t, [row], quiet))[0] },
+  async insert<T extends Table>(t: T, row: Insert<T>, quiet?: boolean): Promise<Row<T>> { const [r] = await db.insertMany(t, [row], quiet); tell(t, undefined, r); return r },
   insertMany<T extends Table>(t: T, rows: Insert<T>[], quiet?: boolean): Promise<Row<T>[]> {
     const full = rows.map((r) => withDefaults(t, r, uid)), ids = new Set(full.map((r) => (r as { id: string }).id)), send = rows.map((r, i) => ({ ...r, id: (full[i] as { id: string }).id })) as Insert<T>[]
     return attempt(t, () => put(t, (o) => [...o, ...full]), () => backend.insert(t, send), (got) => put(t, (o) => [...o.filter((r) => !ids.has((r as { id: string }).id)), ...got]), quiet)
   },
   update<T extends Table>(t: T, id: string, patch: Patch<T>, quiet?: boolean): Promise<Row<T>> {
-    const show = () => put(t, (o) => o.map((r) => ((r as { id: string }).id === id ? { ...r, ...patch } : r))), n = ++writes; latest.set(id, n)
+    const show = () => put(t, (o) => o.map((r) => ((r as { id: string }).id === id ? { ...r, ...patch } : r))), n = ++writes, was = peek(t).find((r) => (r as { id: string }).id === id); latest.set(id, n)
     // A read that started before this write was stored can land afterwards with the old values, so show the saved ones again unless a newer edit is under way.
-    return attempt(t, show, () => backend.update(t, id, patch), () => { if (latest.get(id) !== n) return; latest.delete(id); if (queryClient.getQueryData(key(t))) void queryClient.cancelQueries({ queryKey: key(t) }); show() }, quiet)
+    return attempt(t, show, () => backend.update(t, id, patch), () => { if (latest.get(id) !== n) return; latest.delete(id); if (queryClient.getQueryData(key(t))) void queryClient.cancelQueries({ queryKey: key(t) }); show() }, quiet).then((r) => { tell(t, was, { ...was, ...patch }); return r })
   },
   upsert<T extends Table>(t: T, row: Insert<T>, on: (keyof Insert<T> & string)[], quiet?: boolean): Promise<Row<T>> {
     const same = (r: Row<T>) => on.every((k) => ((r as Record<string, unknown>)[k] ?? null) === ((row as Record<string, unknown>)[k] ?? null))

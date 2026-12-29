@@ -1,6 +1,6 @@
 /** Original pixel art. Rows are separated by '/', and a leading '|' mirrors the left half. */
 import { memo } from 'react'
-const C: Record<string, string> = { k: '#2B2730', w: '#FFFFFF', p: '#E8639F', q: '#F9BBD9', r: '#D3264A', R: '#8E1330', g: '#5BA34F', G: '#BFE3A8', y: '#F6CF55', Y: '#C78F16', b: '#4F92D6', B: '#BFDDF7', l: '#8C6AD6', L: '#D9CBF7', o: '#EE8A5A', O: '#F9CDB4', n: '#7A4A2E', N: '#B57B4E', s: '#B9B7C4', S: '#E6E4EC', c: '#FFF4DC' }
+export const colours: Record<string, string> = { k: '#2B2730', w: '#FFFFFF', p: '#E8639F', q: '#F9BBD9', r: '#D3264A', R: '#8E1330', g: '#5BA34F', G: '#BFE3A8', y: '#F6CF55', Y: '#C78F16', b: '#4F92D6', B: '#BFDDF7', l: '#8C6AD6', L: '#D9CBF7', o: '#EE8A5A', O: '#F9CDB4', n: '#7A4A2E', N: '#B57B4E', s: '#B9B7C4', S: '#E6E4EC', c: '#FFF4DC' }
 export const art = {
   heart: '|.kk..k/krrkkr/krwrrr/krrrrr/krrrrr/.krrrr/..krrr/...krr/....kr/.....k',
   star: '|.....k/.....k/....ky/....ky/kkkkyy/.kywyy/..kyyy/..kyyy/.kyyyk/.kykk./.kk...',
@@ -53,8 +53,9 @@ function build(name: Art) {
   let s: string = art[name]; const mirror = s[0] === '|'; if (mirror) s = s.slice(1)
   const rows = s.split('/').map((r) => (mirror ? r + [...r].reverse().join('') : r)), w = Math.max(...rows.map((r) => r.length)), by: Record<string, string> = {}
   rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) { const c = r[x]; if (c === '.') continue; let n = 1; while (r[x + n] === c) n++; by[c] = (by[c] ?? '') + `M${x} ${y}h${n}v1h-${n}z`; x += n - 1 } })
-  const out = { w, h: rows.length, paths: Object.entries(by).map(([c, d]) => [C[c], d] as [string, string]) }; cache.set(name, out); return out
+  const out = { w, h: rows.length, paths: Object.entries(by).map(([c, d]) => [colours[c], d] as [string, string]) }; cache.set(name, out); return out
 }
+export const layers = build
 export const Pixel = memo(function Pixel({ name, size = 24, className }: { name: Art; size?: number; className?: string }) {
   const { w, h, paths } = build(art[name] ? name : 'heart'), m = Math.max(w, h)
   return <svg className={className} width={size} height={size} viewBox={`${(w - m) / 2} ${(h - m) / 2} ${m} ${m}`} shapeRendering="crispEdges" aria-hidden="true" style={{ flex: 'none' }}>{paths.map(([f, d]) => <path key={f} d={d} fill={f} />)}</svg>

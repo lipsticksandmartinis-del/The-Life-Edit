@@ -1,4 +1,5 @@
 /** The two Home widgets that bring something new: Plot Twist, once a day, and the Monthly Edit. Anything you keep becomes an ordinary side quest. */
+import { twistOpened } from '@/shell/companion-state'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { editionFor } from '@/config/monthly'
@@ -13,7 +14,7 @@ import { local } from '@/ui/store'
 import { toast } from '@/ui/toast'
 import { Done, saveQuest, scheduleQuest } from './Quests'
 export function PlotTwist() {
-  const t = today(), tw = twistFor(userId(), diff(t, '2027-01-01') + 100_000), sug = `twist:${tw.id}:${t}`, row = useRows('quests').find((q) => q.suggestion === sug), key = `tle:u:${userId()}:twist`, [seen, setSeen] = useState(() => local.get(key, '')), [fin, setFin] = useState<string | null>(null), open = seen === t || !!row, finishing = useRows('quests').find((q) => q.id === fin && q.status === 'active')
+  const t = today(), tw = twistFor(userId(), diff(t, '2027-01-01') + 100_000), sug = `twist:${tw.id}:${t}`, row = useRows('quests').find((q) => q.suggestion === sug), key = `tle:u:${userId()}:twist`, [seen, setSeen] = useState(() => local.get(key, '')), [fin, setFin] = useState<string | null>(null), told = twistOpened.use(), open = seen === t || told === t || !!row, finishing = useRows('quests').find((q) => q.id === fin && q.status === 'active')
   const did = async () => { try { setFin((row ?? (await saveQuest(tw.t, sug))).id) } catch { /* toast offers retry */ } }
   return <Card color="lilac" art="sparkle" title="Plot Twist" className="twist">
     {!open ? <button type="button" className="twist-shut" onClick={() => { local.set(key, t); setSeen(t) }}><Pixel name="key" size={38} /><b>Reveal today’s twist</b><small>One small surprise a day</small></button>

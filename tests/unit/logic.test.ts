@@ -1,3 +1,7 @@
+import { change, cheers, fits, hellos, pets, planned, wardrobe } from '@/config/companion'
+import { GAP, hello, ideas, MOST, nextUp, speak, type Said, type Scene } from '@/lib/companion'
+import { pads } from '@/ui/Buddy'
+import { colours, layers } from '@/ui/pixel'
 import { achievements, challenges } from '@/config/collection'
 import { charmTypes } from '@/config/journal'
 import { acts, due, runs, totals, weekly, type Get } from '@/lib/collection'
@@ -96,4 +100,38 @@ group('my collection', () => {
   })
   it('offers each thing once', () => { const e = { title: 'a', body: '', day: '2027-01-05' }, d = { journal_entries: [e, e, e] }; expect(due(from(d), '2027-01-06')).toEqual(['week:2027-01-04', 'dear-diary']); expect(due(from({ ...d, achievements: [{ key: 'week:2027-01-04' }, { key: 'dear-diary' }] }), '2027-01-06')).toEqual([]); expect(due(from({}), '2027-01-06')).toEqual([]) })
   it('has unique ids and a picture for every earned charm', () => { const ids = achievements.map((a) => a.id); expect(new Set(ids).size).toBe(ids.length); expect(achievements.flatMap((a) => a.charm ?? []).sort()).toEqual(charmTypes.filter((c) => c.earned).map((c) => c.id).sort()); expect(acts(from({}))).toEqual([]) })
+})
+group('companion', () => {
+  const T = (x: object) => ({ id: 't1', title: 'Send the deck', status: 'todo', priority: 0, sort: 0, due_date: '2027-03-10', due_time: null, ...x }) as never
+  const S = (x: object = {}): Scene => ({ now: new Date(2027, 2, 10, 14, 0), day: '2027-03-10', name: 'Margot', seed: 1, tasks: [], first: [], late: [], deadlines: [], goals: [], milestones: [], habitsLeft: 0, mood: 3, reset: false, twist: true, minutes: 25, ...x })
+  const none: Said = { day: '', ids: [], at: 0 }
+  it('suggests the top three first, then the clock, then importance', () => {
+    const a = T({ id: 'a', priority: 3 }), b = T({ id: 'b' }), soon = T({ id: 'c', due_time: '14:30' })
+    expect(nextUp(S({ tasks: [a, b], first: [b] }))).toBe(b); expect(nextUp(S({ tasks: [b, a] }))).toBe(a); expect(nextUp(S({ tasks: [T({ status: 'done' })] }))).toBeUndefined()
+    expect(ideas(S({ tasks: [a, soon] })).map((i) => i.id)).toEqual(['soon:c', 'next:a']); expect(ideas(S({ tasks: [a] }))[0].acts[0]).toEqual({ label: 'Start focus session', focus: 'a' })
+  })
+  it('on a rough day it offers the reset, asks for less and drops the rest', () => {
+    const x = ideas(S({ mood: 1, habitsLeft: 3, now: new Date(2027, 2, 10, 19), tasks: [T({})], late: [T({ id: 'z', due_date: '2027-03-01' })], deadlines: [{ id: 'd', title: 'D', day: '2027-03-11', color: '', what: 'Goal', to: '/' }] }))
+    expect(x.map((i) => i.id)).toEqual(['reset', 'next:t1']); expect(ideas(S({ mood: 1, reset: true })).some((i) => i.id === 'reset')).toBe(false); expect(ideas(S({ mood: 4 })).some((i) => i.id === 'reset')).toBe(false)
+  })
+  it('mentions deadlines, a step towards a goal, the twist and an unasked mood', () => {
+    expect(ideas(S({ deadlines: [{ id: 'd', title: 'Portfolio', day: '2027-03-12', color: '', what: 'Project', to: '/agenda/projects/d' }] }))[0]).toMatchObject({ id: 'due:d', acts: [{ label: 'View project', to: '/agenda/projects/d' }] })
+    expect(ideas(S({ goals: [{ id: 'g', title: 'Write', status: 'active', kind: 'goal' }], milestones: [{ id: 'm', goal_id: 'g', title: 'Outline', done: false, sort: 0 }] }))[0].text).toContain('“Outline”')
+    expect(ideas(S({ mood: null, twist: false })).map((i) => i.id)).toEqual(['mood', 'twist']); expect(ideas(S())[0].topic).toBe('clear')
+  })
+  it('stays quiet: a gap between remarks, each once a day, a daily limit, and topics can be off', () => {
+    const s = S({ mood: null, twist: false, tasks: [T({})] }), at = +s.now, min = 60_000; expect(speak(s, none, [])?.id).toBe('hello:afternoon'); expect(speak(s, none, ['hello'])?.id).toBe('next:t1')
+    expect(speak(s, { day: s.day, ids: ['hello:afternoon'], at: at - 5 * min }, [])).toBeUndefined(); expect(speak(s, { day: s.day, ids: ['hello:afternoon'], at: at - GAP * min }, [])?.id).toBe('next:t1')
+    expect(speak({ ...s, mood: 1 }, { day: s.day, ids: ['hello:afternoon'], at: at - 5 * min }, [])?.id).toBe('reset'); expect(speak({ ...s, mood: 1 }, { day: s.day, ids: ['hello:afternoon'], at: at - 5 * min }, ['reset'])).toBeUndefined()
+    expect(speak(s, { day: s.day, ids: Array(MOST).fill('x'), at: 0 }, [])).toBeUndefined(); expect(speak(S(), { day: '2027-03-10', ids: ['hello:afternoon'], at: 0 }, [])).toBeUndefined(); expect(speak(s, { day: '2027-03-09', ids: Array(MOST).fill('x'), at: 0 }, [])?.id).toBe('hello:afternoon')
+  })
+  it('greets by the time of day and never blames', () => {
+    const say = (h: number, x = {}) => hello(S({ now: new Date(2027, 2, 10, h), ...x })).text; expect(say(8)).toContain('Margot'); expect(say(20, { tasks: [T({ status: 'done' }), T({ id: 'b' })] })).toContain('You finished one thing today.'); expect(say(1)).toContain('until morning'); expect(say(8, { mood: 1, tasks: [T({})] })).toContain('No rush'); expect(hello(S({ name: '' })).text).toContain('you')
+    const words = [...Object.values(cheers).flatMap((c) => c.lines), ...Object.values(hellos).flat(), ...[1, 2, 3].flatMap((seed) => ideas(S({ seed, mood: null, twist: false, late: [T({ due_date: '2027-03-01' })], tasks: [T({ id: 'q' })] })).map((l) => l.text))].join(' '); expect(words).not.toMatch(/miss|fail|behind|overdue|should|streak|lazy|disappoint|sad/i)
+  })
+  it('every accessory fits every companion', () => {
+    for (const [pet] of pets) { const f = fits[pet], box = layers(pet), pad = pads(f.side); for (const w of [...wardrobe, ...planned]) { const d = w.draw(f), inside = d.filter(([x, y]) => x >= 0 && x < box.w && y >= 0 && y < box.h); expect(inside.length, `${pet} ${w.id} touches the body`).toBeGreaterThan(1); for (const [x, y, c] of d) { expect(Number.isInteger(x) && Number.isInteger(y) && c in colours).toBe(true); expect(x >= -pad.left && x < box.w + pad.right && y >= -pad.top && y < box.h, `${pet} ${w.id} ${x},${y}`).toBe(true) } } }
+    for (const w of wardrobe.filter((x) => x.earn)) expect(achievements.some((a) => a.id === w.earn)).toBe(true)
+  })
+  it('wears one thing per place', () => { const by = (i: string) => wardrobe.find((w) => w.id === i)!; expect(change(change(['scarf'], by('bow')), by('beret'))).toEqual(['scarf', 'beret']); expect(change(['scarf', 'beret'], by('scarf'))).toEqual(['beret']) })
 })
