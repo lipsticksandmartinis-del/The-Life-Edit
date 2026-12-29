@@ -20,7 +20,8 @@
 - [x] Phase 2: Side Quests library (30), Plot Twist, Bad Day Reset, Monthly Edit
 - [x] Phase 3: Focus Studio (Corner Café, Pomodoro, espresso shot, drinks, stamps, sounds, full screen), My Life in Chapters
 - [x] Phase 4: My Collection (points, showing up, 18 achievements, 6 earned charms, weekly challenge, café stamps), full checks
-- [x] Premium made visible: top button, Home banner, previews in seven sections, one-time invitation, counts without planner content
+- [x] Premium made visible: top button, Home banner, previews in each section, counts without planner content
+- [x] Simpler first session: five Home widgets by default (saved choices kept), notebooks closed until used, companion offered after first use, Premium banner from the third visit, previews folded to one line, no window opens by itself
 - [x] Interactive companion: greetings, next step, cheers, mood, reset and twist offers, café animations, six free accessories, Premium previews
 
 ## Built, not covered by an automated test

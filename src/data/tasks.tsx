@@ -1,5 +1,6 @@
 /** Every way a task can change goes through here, so the planner, calendar, projects, goals and priorities always agree. */
 import { useMemo } from 'react'
+import { withNew } from '@/config/widgets'
 import { fmt, today, weekday, type Day } from '@/lib/dates'
 import { describe, fromSeries, isVirtual, tasksBetween } from '@/lib/recurrence'
 import { ask, Btn, Dialog } from '@/ui/kit'
@@ -101,6 +102,8 @@ export function SeriesChooser() {
     <Btn kind="bad" onClick={async () => { close(); if (await ask({ title: 'Delete the whole series?', body: 'Finished occurrences stay in your history. Everything else goes.', action: 'Delete series' })) await removeSeries(s.id).catch(() => {}) }}>Delete the whole series</Btn></div></Dialog>
 }
 export const previewOccurrence = fromSeries
+/** Asking for a countdown on Home puts the widget there. */
+function showCountdown() { const p = peek('profiles')[0], w = p && withNew(p.widgets as { id: string; on: boolean }[]); if (w?.some((x) => x.id === 'countdown' && !x.on)) void db.update('profiles', p.id, { widgets: w.map((x) => (x.id === 'countdown' ? { ...x, on: true } : x)) }).catch(() => {}) }
 export function newEvent(defaults: Partial<Insert<'events'>> = {}, row?: Patch<'events'> & { id: string }) {
   edit<'events'>({
     table: 'events', noun: 'event', wide: true, row: row as never, defaults: { starts_on: today(), ends_on: '', all_day: false, start_time: '09:00', end_time: '10:00', kind: 'event', color: 'blue', remind: row ? reminderOf({ event_id: row.id }) : '10', ...defaults } as never,
@@ -109,7 +112,7 @@ export function newEvent(defaults: Partial<Insert<'events'>> = {}, row?: Patch<'
       { name: 'start_time', label: 'From', type: 'time', half: true, show: (v) => !v.all_day && v.kind !== 'birthday' }, { name: 'end_time', label: 'Until', type: 'time', half: true, show: (v) => !v.all_day && v.kind !== 'birthday' },
       { name: 'yearly', label: 'Repeats every year', type: 'check', show: (v) => v.kind !== 'birthday' }, { name: 'countdown', label: 'Show a countdown on my home page', type: 'check' }, { name: 'remind', label: 'Reminder', type: 'select', half: true, options: remindOptions }, { name: 'color', label: 'Colour', type: 'color' }, { name: 'description', label: 'Notes', type: 'area' }],
     check: (v) => { const e = (v.ends_on as string) || (v.starts_on as string); if (e < String(v.starts_on)) return 'The event ends before it starts.'; if (!v.all_day && v.kind !== 'birthday') { if (!v.start_time) return 'Add a start time, or mark it as all day.'; if (e === v.starts_on && v.end_time && String(v.end_time) <= String(v.start_time)) return 'The end time is before the start time.' } return undefined },
-    save: async (v) => { const { remind, ...f } = v, b = f.kind === 'birthday', data = { ...f, all_day: b || !!f.all_day, yearly: b || !!f.yearly, start_time: b || f.all_day ? null : f.start_time, end_time: b || f.all_day ? null : f.end_time, ends_on: b ? f.starts_on : f.ends_on || f.starts_on } as Insert<'events'>; const r = row ? await db.update('events', row.id, data) : await db.insert('events', data); await setReminder({ event_id: r.id }, String(remind)); return r },
+    save: async (v) => { const { remind, ...f } = v, b = f.kind === 'birthday', data = { ...f, all_day: b || !!f.all_day, yearly: b || !!f.yearly, start_time: b || f.all_day ? null : f.start_time, end_time: b || f.all_day ? null : f.end_time, ends_on: b ? f.starts_on : f.ends_on || f.starts_on } as Insert<'events'>; const r = row ? await db.update('events', row.id, data) : await db.insert('events', data); if (f.countdown) showCountdown(); await setReminder({ event_id: r.id }, String(remind)); return r },
   })
 }
 export function newBlock(defaults: { day: Day; start_min?: number; end_min?: number; task_id?: string | null; title?: string; color?: string }, row?: { id: string; start_min: number; end_min: number }) {

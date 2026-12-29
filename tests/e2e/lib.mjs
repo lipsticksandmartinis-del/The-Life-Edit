@@ -12,6 +12,10 @@ export const root = createClient(url, process.env.SUPABASE_SERVICE_ROLE_KEY, { a
 export const pass = 'a-long-password-1', newMail = (n = 'e2e') => `${n}-${crypto.randomUUID().slice(0, 8)}@example.com`, day = (n = 0) => { const d = new Date(); d.setHours(12); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 export const eq = (a, b, m = '') => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${m} expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`) }, ok = (v, m) => { if (!v) throw new Error(m) }
 export const until = async (f, m, ms = 6000) => { const end = Date.now() + ms; let v; while (Date.now() < end) { try { v = await f(); if (v) return v } catch { /* retry */ } await new Promise((r) => setTimeout(r, 120)) } throw new Error(`Timed out: ${m}`) }
+/** Saved choices of someone with every Home widget on, as in the first version. */
+export const full = ['priorities', 'progress', 'mood', 'twist', 'todo', 'schedule', 'countdown', 'habits', 'goals', 'quest', 'notes', 'journal', 'notebooks', 'edit', 'calendar', 'upcoming', 'deadlines'].map((id) => ({ id, on: true }))
+/** Opens every notebook in the menu. */
+export const unfold = async (side) => { while (await side.locator('.nav-tab[aria-expanded=false]').count()) { const n = await side.locator('.nav-tab[aria-expanded=false]').count(); await side.locator('.nav-tab[aria-expanded=false]').first().click(); await until(async () => (await side.locator('.nav-tab[aria-expanded=false]').count()) < n, 'notebook opened') } }
 /** An already verified account with a plain, empty planner. */
 export async function account(profile = {}) {
   const email = newMail(), { data, error } = await root.auth.admin.createUser({ email, password: pass, email_confirm: true }); if (error) throw error; const id = data.user.id

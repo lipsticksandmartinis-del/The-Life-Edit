@@ -4,14 +4,14 @@ import { Link, useNavigate } from 'react-router'
 import { saveProfile, useProfile } from '@/auth/session'
 import { archetype } from '@/config/archetypes'
 import { ArcArt } from '@/journal/pickers'
-import { widgets, withNew } from '@/config/widgets'
+import { core, railed, widgets, withNew } from '@/config/widgets'
 import { db, useRows } from '@/data/db'
 import { newBlock, newEvent, newTask, setPriority, toggleTask, useOverdue, useTasks } from '@/data/tasks'
 import type { Row } from '@/data/types'
 import { diff, fmt, fmtLong, fmtTime, nextYearly, relDay, today } from '@/lib/dates'
 import { eventsBetween } from '@/lib/events'
 import { isScheduled, streak } from '@/lib/habits'
-import { pct, progressOf } from '@/lib/layout'
+import { fillRows, pct, progressOf } from '@/lib/layout'
 import { MiniJournal } from '@/journal/Journal'
 import { newEntry } from '@/shell/Shell'
 import { Deadlines, MiniCal, Upcoming } from '@/shell/rail'
@@ -22,21 +22,25 @@ import { Pixel, type Art } from '@/ui/pixel'
 import { arrayMove, Arrows, SortList } from '@/ui/sort'
 import { TaskRow } from './TaskRow'
 import { MoodFace, moodWords } from '@/ui/MoodFace'
-import { Adopt } from '@/shell/Companion'
-import { MonthlyEdit, PlotTwist } from './Discover'
+import { Adopt, readyForCompany } from '@/shell/Companion'
+import { MonthlyEdit, PlotTwist, Shortcuts } from './Discover'
 import { questsFor } from './Quests'
 
-const all: Record<string, React.ComponentType> = { priorities: Priorities, progress: Progress, mood: Mood, twist: PlotTwist, edit: MonthlyEdit, todo: Todo, schedule: Schedule, countdown: Countdown, habits: HabitsW, goals: GoalsW, quest: Quest, notes: Notes, journal: JournalW, notebooks: Notebooks, calendar: MiniCal, upcoming: Upcoming, deadlines: Deadlines }
+const all: Record<string, React.ComponentType> = { priorities: Priorities, progress: Progress, mood: Mood, twist: PlotTwist, shortcuts: Shortcuts, edit: MonthlyEdit, todo: Todo, schedule: Schedule, countdown: Countdown, habits: HabitsW, goals: GoalsW, quest: Quest, notes: Notes, journal: JournalW, notebooks: Notebooks, calendar: MiniCal, upcoming: Upcoming, deadlines: Deadlines }
 export function Home() {
   const p = useProfile(), h = new Date().getHours(), a = archetype(p.archetype), [editing, setEditing] = useState(false), [first] = p.preferred_name.split(' ')
-  const prefs = useMemo(() => withNew(p.widgets), [p.widgets]), save = (w: typeof prefs) => void saveProfile(p, { widgets: w }).catch(() => {})
+  const prefs = useMemo(() => withNew(p.widgets), [p.widgets]), inGrid = prefs.filter((w) => w.on && !railed.includes(w.id)).map((w) => w.id), wide = fillRows(inGrid.map((id) => widgets.find((x) => x.id === id)!.w)), plain = prefs.every((w) => w.on === core.includes(w.id)), save = (w: typeof prefs) => void saveProfile(p, { widgets: w }).catch(() => {})
   return <div className="page home"><header className="hello"><Link to="/personalize" className="hello-journal" aria-label="Customize your journal"><MiniJournal look={p} /></Link><div><p className="hello-date">{fmtLong(today())}</p><h1>Good {h < 5 ? 'night' : h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening'}{first ? `, ${first}` : ''}</h1>{p.manifestation ? <p className="hand">{p.manifestation}</p> : <Link to="/personalize">Write your manifestation for the year</Link>}</div>
-    <div className="hello-side">{a && <Link to="/blueprint/archetype" className="arc-badge" style={{ '--a': a.palette[0], '--b': a.palette[1] } as React.CSSProperties}><ArcArt a={a} size={30} /><span>Currently: <b>{a.title}</b><small>{a.greeting}</small></span></Link>}<Btn className="sm" kind={editing ? 'main' : 'soft'} onClick={() => setEditing(!editing)}>{editing ? <><Check size={15} />Done</> : <><Pencil size={14} />Edit home</>}</Btn></div></header><PremiumBanner /><Adopt />
+    <div className="hello-side">{a && <Link to="/blueprint/archetype" className="arc-badge" style={{ '--a': a.palette[0], '--b': a.palette[1] } as React.CSSProperties}><ArcArt a={a} size={30} /><span>Currently: <b>{a.title}</b><small>{a.greeting}</small></span></Link>}<Btn className="sm" kind={editing ? 'main' : 'soft'} onClick={() => setEditing(!editing)}>{editing ? <><Check size={15} />Done</> : <><Pencil size={14} />Edit home</>}</Btn></div></header>
     <Ready tables={['profiles', 'tasks', 'task_series', 'daily_priorities', 'habits', 'habit_logs', 'habit_pauses', 'goals', 'milestones', 'events', 'time_blocks', 'wellbeing_days', 'sticky_notes', 'quests', 'journal_entries']}>
+      <Nudge />
       {editing ? <Card title="Choose and order your widgets" className="w-edit"><SortList items={prefs} onMove={save} render={(w, handle) => { const m = widgets.find((x) => x.id === w.id)!, i = prefs.findIndex((x) => x.id === w.id); return <div className="charm-row">{handle}<Tick on={w.on} label={`Show ${m.name}`} onChange={(on) => save(prefs.map((x) => (x.id === w.id ? { ...x, on } : x)))} /><Pixel name={m.art} size={18} /><span>{m.name}</span><Arrows i={i} n={prefs.length} what={m.name} move={(to) => save(arrayMove(prefs, i, to))} /></div> }} /></Card>
-        : <div className="grid">{prefs.filter((w) => w.on).map((w) => { const W = all[w.id]; return <div key={w.id} className={cx('cell', ['calendar', 'upcoming', 'deadlines'].includes(w.id) && 'in-rail')} style={{ '--w': widgets.find((x) => x.id === w.id)!.w } as React.CSSProperties}><W /></div> })}{!prefs.some((w) => w.on) && <Empty art="folder" title="A blank page" text="All your widgets are hidden." action={<Btn kind="main" onClick={() => setEditing(true)}>Choose widgets</Btn>} />}</div>}
+        : <div className="grid">{prefs.filter((w) => w.on).map((w) => { const W = all[w.id], r = railed.includes(w.id); return <div key={w.id} className={cx('cell', r && 'in-rail')} style={{ '--w': r ? 4 : wide[inGrid.indexOf(w.id)] } as React.CSSProperties}><W /></div> })}{!prefs.some((w) => w.on) && <Empty art="folder" title="A blank page" text="All your widgets are hidden." action={<Btn kind="main" onClick={() => setEditing(true)}>Choose widgets</Btn>} />}</div>}
+      {plain && !editing && <p className="home-more muted">Habits, goals, notes and more can live here too. <button type="button" className="link" onClick={() => setEditing(true)}>Choose widgets</button></p>}
     </Ready></div>
 }
+/** At most one invitation at a time, decided when Home opens so nothing moves while it is in use. */
+function Nudge() { const p = useProfile(), [company] = useState(() => readyForCompany(p)); return company ? <Adopt /> : <PremiumBanner /> }
 const add = (label: string, f: () => void) => <IconBtn className="sm" label={label} onClick={f}><Plus size={15} /></IconBtn>
 export function Priorities({ day = today() }: { day?: string }) {
   const pri = useRows('daily_priorities').filter((p) => p.day === day), tasks = useRows('tasks'), pool = useTasks(day, day).filter((t) => t.status !== 'done' && !pri.some((p) => p.task_id === t.id)), [pick, setPick] = useState<number | null>(null), [name, setName] = useState('')

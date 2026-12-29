@@ -20,8 +20,10 @@ export const nav: { base: string; items: NavItem[] }[] = [
 export const places: NavItem[] = [
   { to: '/agenda/focus', name: 'Focus Studio', art: 'cup' },
   { to: '/memoir/quests', name: 'Side Quests', art: 'shoe', group: [['/memoir/quests', 'Side quests'], ['/memoir/experiences', 'My experiences']] },
-  { to: '/personalize', name: 'Personalize', art: 'hanger' }, { to: '/settings', name: 'Settings', art: 'cursor' }, { to: '/premium', name: 'Explore Premium', art: 'sparkle' },
+  { to: '/personalize', name: 'Personalize', art: 'hanger' }, { to: '/settings', name: 'Settings', art: 'cursor' },
 ]
 /** Every page with a name, for search. */
-export const pages = [...nav.flatMap((n) => n.items), ...places].flatMap((x) => (x.group ? x.group.map(([to, name]) => ({ to, name, art: x.art })) : [x]))
+export const pages = [...nav.flatMap((n) => n.items), ...places, { to: '/premium', name: 'Premium', art: 'sparkle' } as NavItem].flatMap((x) => (x.group ? x.group.map(([to, name]) => ({ to, name, art: x.art })) : [x]))
+/** The notebook a page belongs to, if any. */
+export const notebookOf = (path: string) => nav.find((n) => n.items.some((x) => path === x.to || path.startsWith(`${x.to}/`) || x.group?.some(([to]) => to === path)))?.base
 export const groupOf = (path: string) => [...nav.flatMap((n) => n.items), ...places].find((x) => x.group?.some(([to]) => to === path))?.group

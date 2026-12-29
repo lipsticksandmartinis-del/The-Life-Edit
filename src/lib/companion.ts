@@ -45,12 +45,11 @@ export function hello(s: Scene): Line {
   return { id: `hello:${part}`, topic: 'hello', text: `${pick(hellos[part], s.seed).replace('{n}', s.name || 'you')} ${look}`, acts }
 }
 export interface Said { day: Day; ids: string[]; at: number }
-/** How quiet it is: this many minutes between unprompted remarks, and this many in a day. */
-export const GAP = 45, MOST = 6
+/** How quiet it is: this many minutes between unprompted remarks, and this many in a day. Something about to start, or a rough day, may still be mentioned once. */
+export const GAP = 45, MOST = 3
 /** The next unprompted remark, or nothing. Each one is said at most once a day. */
 export function speak(s: Scene, said: Said, off: string[]): Line | undefined {
   const old = said.day === s.day ? said : { ids: [] as string[], at: 0 }, since = (+s.now - old.at) / 60_000, fresh = (l: Line) => l.topic !== 'clear' && !off.includes(l.topic) && !old.ids.includes(l.id)
-  if (old.ids.length >= MOST) return
   const h = hello(s), list = ideas(s).filter(fresh), urgent = list.find((l) => l.now); if (urgent && since >= 3) return urgent
-  return since < GAP ? undefined : fresh(h) ? h : list[0]
+  return since < GAP || old.ids.length >= MOST ? undefined : fresh(h) ? h : list[0]
 }

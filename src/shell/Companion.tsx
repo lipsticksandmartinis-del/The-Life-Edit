@@ -4,10 +4,11 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { saveProfile, useProfile } from '@/auth/session'
 import { cheers, petName, pets } from '@/config/companion'
+import { withNew } from '@/config/widgets'
 import { twistFor } from '@/config/quests'
 import { db, peek, useLoad, useRows, userId } from '@/data/db'
 import { useOverdue, useTasks } from '@/data/tasks'
-import type { Table } from '@/data/types'
+import type { Profile, Table } from '@/data/types'
 import { ideas, pick, speak, type Act, type Line, type Said, type Scene } from '@/lib/companion'
 import { diff, today } from '@/lib/dates'
 import { deadlines } from '@/lib/events'
@@ -65,7 +66,7 @@ function Here() {
   const act = (a: Act) => {
     if ('to' in a) { setSay(null); void go(a.to) } else if ('focus' in a) {
       const t = timer.get(); if (!t || (!t.endsAt && t.left === t.planned)) actions.start(idle('focus', p, { task: a.focus, round: t?.round ?? 0 })); setSay(null); void go('/agenda/focus')
-    } else { const d = today(); local.set(twistKey(), d); twistOpened.set(d); answer(twist(d).text, p.widgets.some((x) => x.id === 'twist' && x.on) && at !== '/home' ? [{ label: 'See it on Home', to: '/home' }] : []) }
+    } else { const d = today(); local.set(twistKey(), d); twistOpened.set(d); answer(twist(d).text, withNew(p.widgets).some((x) => (x.id === 'twist' || x.id === 'shortcuts') && x.on) && at !== '/home' ? [{ label: 'See it on Home', to: '/home' }] : []) }
   }
   const mood = async (n: number) => { try { await db.upsert('wellbeing_days', { day: today(), mood: n }, ['day']); if (n <= 2 && !off.includes('reset') && !scene.reset) answer('Thank you for telling me. Would something slow help?', [{ label: 'Start reset', to: '/agenda/bad-day' }]); else answer(n <= 2 ? 'Thank you for telling me. Be easy on yourself.' : n === 3 ? 'Okay is a perfectly good day.' : 'I like hearing that.') } catch { /* toast offers retry */ } }
   const hide = () => { setSay(null); void saveProfile(p, { buddy: { ...b, away: today() } }).then(() => toast({ text: `${name} is resting until tomorrow.`, action: { label: 'Undo', run: () => { const x = peek('profiles')[0]; void db.update('profiles', p.id, { buddy: { ...(x?.buddy as object), away: '' } } as never).catch(() => {}) } } })).catch(() => {}) }
@@ -76,7 +77,9 @@ function Here() {
       {say.line.acts.length > 0 && <div className="row wrap">{say.line.acts.map((a, i) => <Btn key={a.label} className="sm" kind={i ? 'plain' : 'main'} onClick={() => act(a)}>{a.label}</Btn>)}</div>}
       {say.asked && <footer>{list.length > 1 && <button type="button" className="link" onClick={() => { const n = turn + 1; setTurn(n); setSay({ asked: true, line: idea(n) }) }}>Something else</button>}<Link to="/personalize?tab=companion">Dress up</Link><button type="button" className="link" onClick={hide}>Hide for today</button></footer>}</section>}</div>
 }
-/** Offered once on Home to people who have nobody yet. Either answer puts it away for good. */
+/** Offered on Home once someone has started using the planner: something finished or written, or a few tasks in. It only counts records; it does not read them. */
+export const readyForCompany = (p: Profile) => !!p.id && !p.companion && !p.buddy?.asked && (peek('tasks').length >= 3 || peek('tasks').some((t) => t.status === 'done') || peek('habit_logs').length > 0 || peek('journal_entries').length > 0)
+/** Either answer puts it away for good. */
 export function Adopt() {
   const p = useProfile(); if (!p.id || p.companion || p.buddy?.asked) return null
   const save = (companion: string) => void saveProfile(p, { companion, buddy: { ...p.buddy, asked: true } }).catch(() => {})
