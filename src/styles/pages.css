@@ -164,3 +164,5 @@
 .cafe-sign { position: relative; justify-self: start; display: grid; justify-items: start; gap: 2px; margin: 10px; padding: 9px 12px 11px; background: var(--paper); border: 1.5px solid var(--rule); border-radius: 9px; font-size: 13.5px } .cafe-sign small { display: flex; align-items: center; gap: 6px; font-weight: 650; font-size: 12.5px } .cafe-sign b { font: 600 18px/1.2 var(--display) } .cafe-sign .btn { margin-top: 9px }
 .cell > .twist { display: flex; flex-direction: column } .cell > .twist > .card-body { display: flex; flex-direction: column; gap: 10px } .twist .twist-shut { flex: 1; flex-direction: column; flex-wrap: nowrap } .twist .twist-open { flex: 1; align-content: center }
 @media (prefers-reduced-motion: reduce) { .cafe-door .scene { transition: none } .cafe-door:hover .scene { scale: none } }
+.page-act .cur { width: auto; max-width: 230px }
+@media (max-width: 720px) { .page-act .cur { flex: 1 1 100%; max-width: none } }
