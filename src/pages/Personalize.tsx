@@ -1,9 +1,12 @@
 import { useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { saveProfile, useProfile } from '@/auth/session'
 import { background } from '@/config/backgrounds'
+import { achievements } from '@/config/collection'
 import { themes } from '@/config/themes'
+import { useRows } from '@/data/db'
 import type { Profile } from '@/data/types'
+import { Collection } from './Collection'
 import { FirstPage } from '@/journal/Onboarding'
 import { Journal } from '@/journal/Journal'
 import { CharmPick, CoverPick, ManifestPick } from '@/journal/pickers'
@@ -12,14 +15,14 @@ import { Btn, Card, ColorPick, Page, Tabs, useDebounced } from '@/ui/kit'
 import { Pixel, type Art } from '@/ui/pixel'
 const pets: [string, string][] = [['cat', 'Black cat'], ['dachshund', 'Dachshund'], ['bunny', 'Bunny'], ['bear', 'Teddy bear'], ['duckling', 'Duckling'], ['ghost', 'Tiny ghost']]
 export function Personalize() {
-  const p = useProfile(), [q, set] = useSearchParams(), tab = q.get('tab') === 'look' ? 'look' : 'journal'
-  return <Page title="Personalize" tables={['profiles']}><Tabs label="Personalize" value={tab} onChange={(t) => set({ tab: t })} options={[['journal', 'My journal'], ['look', 'Workspace']]} />{tab === 'journal' ? <JournalTab key={p.id} p={p} /> : <LookTab key={p.id} p={p} />}</Page>
+  const p = useProfile(), [q, set] = useSearchParams(), tab = (['look', 'collection'] as const).find((t) => t === q.get('tab')) ?? 'journal'
+  return <Page title="Personalize" tables={['profiles']}><Tabs label="Personalize" value={tab} onChange={(t) => set({ tab: t })} options={[['journal', 'My journal'], ['look', 'Workspace'], ['collection', 'My Collection']]} />{tab === 'journal' ? <JournalTab key={p.id} p={p} /> : tab === 'collection' ? <Collection /> : <LookTab key={p.id} p={p} />}</Page>
 }
 /** Text fields keep local state and save shortly after typing stops. */
 function useLocal(p: Profile) { const [v, setV] = useState(p), save = useDebounced((x: Partial<Profile>) => void saveProfile(p, x).catch(() => {}), 600), [pend] = useState<Partial<Profile>>({}); return { v, set: (x: Partial<Profile>) => { setV((o) => ({ ...o, ...x })); Object.assign(pend, x); save({ ...pend }) } } }
 function JournalTab({ p }: { p: Profile }) {
-  const { v, set } = useLocal(p), [page, setPage] = useState(false)
-  return <div className="set-journal"><div className="set-stage"><Journal look={v} stage={page ? 'open' : 'closed'}><FirstPage name={v.preferred_name} title={v.personal_title} initials={v.initials} manifestation={v.manifestation} /></Journal><Btn className="sm" onClick={() => setPage(!page)}>{page ? 'Close journal' : 'See opening page'}</Btn></div><div className="stack"><Card color="milk" title="Cover"><CoverPick look={v} set={set} /></Card><Card color="milk" title="Elastic and charms"><CharmPick look={v} set={set} /></Card><Card color="milk" title="Opening page"><div className="form"><div className="field"><label htmlFor="s-n">Name</label><input id="s-n" maxLength={60} value={v.preferred_name} onChange={(e) => set({ preferred_name: e.target.value })} /></div><div className="field half"><label htmlFor="s-i">Initials</label><input id="s-i" maxLength={4} value={v.initials} onChange={(e) => set({ initials: e.target.value.toUpperCase() })} /></div><div className="field half"><label htmlFor="s-t">Title</label><input id="s-t" maxLength={80} value={v.personal_title} onChange={(e) => set({ personal_title: e.target.value })} /></div><ManifestPick value={v.manifestation} onChange={(manifestation) => set({ manifestation })} /></div></Card></div></div>
+  const { v, set } = useLocal(p), [page, setPage] = useState(false), got = useRows('achievements'), earned = achievements.filter((a) => a.charm && got.some((g) => g.key === a.id)).map((a) => a.charm!), more = achievements.filter((a) => a.charm).length - earned.length
+  return <div className="set-journal"><div className="set-stage"><Journal look={v} stage={page ? 'open' : 'closed'}><FirstPage name={v.preferred_name} title={v.personal_title} initials={v.initials} manifestation={v.manifestation} /></Journal><Btn className="sm" onClick={() => setPage(!page)}>{page ? 'Close journal' : 'See opening page'}</Btn></div><div className="stack"><Card color="milk" title="Cover"><CoverPick look={v} set={set} /></Card><Card color="milk" title="Elastic and charms"><CharmPick look={v} set={set} earned={earned} />{more > 0 && <p className="small">{more} more to earn in <Link to="/personalize?tab=collection">My Collection</Link>.</p>}</Card><Card color="milk" title="Opening page"><div className="form"><div className="field"><label htmlFor="s-n">Name</label><input id="s-n" maxLength={60} value={v.preferred_name} onChange={(e) => set({ preferred_name: e.target.value })} /></div><div className="field half"><label htmlFor="s-i">Initials</label><input id="s-i" maxLength={4} value={v.initials} onChange={(e) => set({ initials: e.target.value.toUpperCase() })} /></div><div className="field half"><label htmlFor="s-t">Title</label><input id="s-t" maxLength={80} value={v.personal_title} onChange={(e) => set({ personal_title: e.target.value })} /></div><ManifestPick value={v.manifestation} onChange={(manifestation) => set({ manifestation })} /></div></Card></div></div>
 }
 function LookTab({ p }: { p: Profile }) {
   const { v, set } = useLocal(p), nb = (i: number, x: object) => set({ notebooks: v.notebooks.map((n, k) => (k === i ? { ...n, ...x } : n)) })

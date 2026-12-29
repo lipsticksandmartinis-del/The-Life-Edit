@@ -1,4 +1,20 @@
 {
+ "achievements": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "key"
+  ],
+  "defaults": {},
+  "fks": [],
+  "uniques": [
+   [
+    "key"
+   ]
+  ]
+ },
  "audit_scores": {
   "cols": [
    "id",
@@ -982,7 +998,8 @@
    "show_quest_ideas",
    "onboarded_at",
    "background",
-   "studio"
+   "studio",
+   "collection"
   ],
   "defaults": {
    "preferred_name": "",
@@ -1030,7 +1047,8 @@
    "show_quest_ideas": true,
    "onboarded_at": null,
    "background": "",
-   "studio": {}
+   "studio": {},
+   "collection": {}
   },
   "fks": [],
   "uniques": [

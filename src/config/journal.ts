@@ -9,10 +9,12 @@ export const elastics = [
   { id: 'chocolate', name: 'Chocolate brown', hex: '#4B2B1E' }, { id: 'black', name: 'Black', hex: '#1C1A1D' }, { id: 'cream', name: 'Cream', hex: '#EFE3CB' }, { id: 'blush', name: 'Blush pink', hex: '#EDAFBF' },
   { id: 'burgundy', name: 'Burgundy', hex: '#6A1326' }, { id: 'sage', name: 'Sage green', hex: '#93A683' }, { id: 'lilac', name: 'Lilac', hex: '#B9A6DE' },
 ]
-export const charmTypes = [
+export const charmTypes: { id: string; name: string; earned?: boolean }[] = [
   { id: 'martini', name: 'Martini glass' }, { id: 'bow', name: 'Bow' }, { id: 'cherry', name: 'Cherry' }, { id: 'heart', name: 'Heart' }, { id: 'initial', name: 'Initial' },
   { id: 'star', name: 'Star' }, { id: 'pearl', name: 'Pearl' }, { id: 'key', name: 'Vintage key' }, { id: 'horseshoe', name: 'Horseshoe' }, { id: 'butterfly', name: 'Butterfly' },
   { id: 'love-plaque', name: 'With Love plaque' }, { id: 'star-black', name: 'Black leather star' }, { id: 'star-dots', name: 'Polka-dot star' }, { id: 'bow-enamel', name: 'Enamel bow' }, { id: 'heart-key', name: 'Gold heart and key' },
+  // Earned in My Collection. Everything above stays free for everyone from the first day.
+  { id: 'cup', name: 'Café cup', earned: true }, { id: 'crown', name: 'Crown', earned: true }, { id: 'moon', name: 'Moon and star', earned: true }, { id: 'daisy', name: 'Daisy', earned: true }, { id: 'book', name: 'Little book', earned: true }, { id: 'gem', name: 'Pink gem', earned: true },
 ]
 export const MAX_CHARMS = 8
 export const manifestations = [

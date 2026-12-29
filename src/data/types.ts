@@ -14,7 +14,7 @@ export type CalEvent = Row<'events'>; export type Habit = Row<'habits'>; export 
 export type Charm = { key: string; type: string; letter?: string }
 export type Notebook = { name: string; color: string }
 export type WidgetPref = { id: string; on: boolean }
-export type Profile = Omit<Row<'profiles'>, 'charms' | 'notebooks' | 'widgets' | 'nav_collapsed' | 'studio'> & { charms: Charm[]; notebooks: Notebook[]; widgets: WidgetPref[]; nav_collapsed: string[]; studio: { drink?: string; sounds?: Record<string, number> } }
+export type Profile = Omit<Row<'profiles'>, 'charms' | 'notebooks' | 'widgets' | 'nav_collapsed' | 'studio' | 'collection'> & { charms: Charm[]; notebooks: Notebook[]; widgets: WidgetPref[]; nav_collapsed: string[]; studio: { drink?: string; sounds?: Record<string, number> }; collection: { points?: number; longest?: number; no_run?: boolean; quiet?: boolean } }
 
 export interface User { id: string; email: string }
 /** Everything the app needs from storage. Two implementations: Supabase, and an in-browser one for Preview mode. */

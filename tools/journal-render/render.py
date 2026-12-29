@@ -213,7 +213,7 @@ def charm(cid):
     z0 = .1; gold = mat('gold', '#F2C36B', .16, 1); rose = mat('rose', '#F3B7A6', .15, 1); silver = mat('silver', '#F4F2F6', .27, 1)
     pearlm = mat('pearl', '#E6D2CB', .22, .25, Coat_Weight=.7, Coat_Roughness=.05)
     def enamel(c): return mat('en', c, .12, 0, Coat_Weight=1, Coat_Roughness=.03)
-    metal = silver if cid in ('martini', 'horseshoe', 'star', 'butterfly') else gold
+    metal = silver if cid in ('martini', 'horseshoe', 'star', 'butterfly', 'moon', 'gem') else gold
     # bail: a loop that wraps the elastic front-to-back, then a jump ring
     torus(.098, .0115, (0, 0, .0), metal, rot=(0, math.pi/2, 0)).visible_shadow = False
     torus(.044, .0085, (0, -.135, .065), metal, rot=(.35, 0, 0)); torus(.036, .0085, (0, -.198, z0-.015), metal, rot=(0, math.pi/2-.45, 0))
@@ -257,6 +257,41 @@ def charm(cid):
                 pillow(pts, k, m, (0, top-.2, z0)); curve('rim', [(x, top-.2+y, z0+.004) for x, y in pts[::2]], .0105, silver, cyclic=True)
             ball(.022, (s*.165, top-.09, z0+.026), pearlm); curve('an', [(0, top-.12, z0), (s*.02, top-.05, z0+.03), (s*.06, top-.025, z0+.03)], .005, silver)
         lathe([(0, .09), (.022, .075), (.026, .03), (.02, -.02), (.024, -.06), (0, -.16)], silver, loc=(0, top-.2, z0+.015)); torus(.026, .008, (0, top-.09+.05, z0), metal); torus(.03, .008, (0, top+.0, z0), metal)
+    elif cid == 'cup':
+        cream, pk = enamel('#F7E9DD'), enamel('#E7689C'); tilt = (.38, 0, 0); at = (-.02, top-.13, z0)
+        lathe([(.0, -.2), (.075, -.2), (.08, -.185), (.13, -.15), (.165, -.08), (.178, 0), (.168, 0), (.152, -.07), (.11, -.14), (0, -.16)], cream, loc=at, rot=tilt); torus(.173, .009, at, gold, rot=(math.pi/2+.38, 0, 0))
+        lathe([(0, -.03), (.166, -.03)], mat('cf', '#5B2F1C', .12, 0, Coat_Weight=1), loc=at, rot=tilt)
+        curve('h', [(.135, top-.165, z0+.02), (.25, top-.14, z0+.02), (.255, top-.25, z0+.02), (.115, top-.275, z0+.02)], .017, cream)
+        lathe([(0, -.215), (.1, -.215), (.225, -.19), (.24, -.18), (.235, -.176), (.1, -.2), (0, -.2)], cream, loc=(-.02, top-.16, z0), rot=tilt); torus(.237, .008, (-.02, top-.16-.179*math.cos(.38), z0-.179*math.sin(.38)), gold, rot=(math.pi/2+.38, 0, 0))
+        pillow(heart(.055), .016, pk, (-.02, top-.235, z0+.15)); curve('hg', [(0, top+.02, z0-.02), (-.01, top-.02, z0-.06), (-.02, top-.075, z0-.06)], .008, gold)
+    elif cid == 'moon':
+        R, r, d = .2, .165, .095; a0 = math.acos((R*R+d*d-r*r)/(2*d*R)); b0 = math.acos((r*r-R*R-d*d)/(2*d*r)) if False else math.atan2(R*math.sin(a0), R*math.cos(a0)-d)
+        out = [(R*math.cos(t), R*math.sin(t)) for t in [a0+(2*math.pi-2*a0)*i/44 for i in range(45)]]; inn = [(d+r*math.cos(t), r*math.sin(t)) for t in [2*math.pi-b0-(2*math.pi-2*b0)*i/36 for i in range(1, 36)]]
+        plate(out+inn, .012, .022, silver, (.02, top-.215, z0), rot=-.42).rotation_euler = (-.14, .1, -.42); pillow(soft(star(.075, .036), 2), .022, enamel('#F0C75A'), (.085, top-.22, z0+.02), rot=.2); curve('ch', [(.1, top-.075, z0), (.095, top-.11, z0+.02), (.09, top-.15, z0+.02)], .0055, silver); torus(.028, .009, (0, top+.005, z0), metal)
+    elif cid == 'crown':
+        pts = [(-.18, -.17), (-.215, .08), (-.105, -.02), (0, .135), (.105, -.02), (.215, .08), (.18, -.17)]; plate(pts, .02, .014, gold, (0, top-.17, z0)).rotation_euler = (-.16, 0, 0)
+        for (x, y), m in zip([pts[1], pts[3], pts[5]], (pearlm, enamel('#D31F4B'), pearlm)): ball(.027, (x, top-.17+y+.01, z0), m)
+        for x in (-.12, 0, .12): ball(.024, (x, top-.17-.125, z0+.03), enamel('#D31F4B' if x else '#8C6FE0'), (1.15, .9, .7))
+        curve('b1', [(-.183, top-.345, z0+.03), (0, top-.345, z0+.034), (.183, top-.345, z0+.03)], .011, gold); torus(.026, .008, (0, top+.012, z0), metal)
+    elif cid == 'daisy':
+        wh = enamel('#FBF4EE')
+        for i in range(9):
+            a = math.pi/2+2*math.pi*i/9; pet = [(.2*t, .047*math.sin(math.pi*min(1, t*.93+.05))**.6) for t in [k/16 for k in range(17)]]; pet += [(x, -y) for x, y in pet[1:-1][::-1]]
+            pillow(pet, .02, wh, (.03*math.cos(a), top-.225+.03*math.sin(a), z0+.004*(i % 2)), rot=a, rings=8)
+        ball(.066, (0, top-.225, z0+.02), enamel('#F0B93A'), (1, 1, .7)); torus(.028, .009, (0, top+.012, z0), metal)
+    elif cid == 'book':
+        cov, pg = enamel('#7A5AD0'), mat('pg', '#F7EBD8', .7); slab('c1', .34, .4, .02, .025, cov, (0, top-.225, z0-.05), bev=.006, uv=False); slab('pgs', .32, .37, .075, .015, pg, (.006, top-.225, z0-.03), bev=.004, uv=False); slab('c2', .34, .4, .022, .025, cov, (0, top-.225, z0+.045), bev=.007, uv=False)
+        curve('sp', [(-.168, top-.03, z0+.005), (-.168, top-.225, z0+.005), (-.168, top-.42, z0+.005)], .042, cov); pillow(heart(.075), .018, gold, (.012, top-.215, z0+.07))
+        for x, y in ((.15, -.05), (.15, -.4)): pillow(soft([(-.05, .022), (.02, .022), (.02, -.05), (.0, -.05)], 1) if y > -.2 else soft([(-.05, -.022), (.02, -.022), (.02, .05), (.0, .05)], 1), .008, gold, (x, top+y, z0+.068), rings=6)
+        torus(.026, .008, (0, top+.005, z0), metal)
+    elif cid == 'gem':
+        g = mat('gem', '#F08DBE', .02, 0, Transmission_Weight=.55, IOR=1.6, Coat_Weight=1, Coat_Roughness=.01); n = 8; T0, G0, C0 = (.135, .1), (.215, .02), (0, -.24); vs = []
+        for r, y in (T0, G0): vs += [(r*math.cos(2*math.pi*(j+(.5 if r > .2 else 0))/n+.2), y, r*math.sin(2*math.pi*(j+(.5 if r > .2 else 0))/n+.2)) for j in range(n)]
+        vs.append((0, C0[1], 0)); fs = [tuple(range(n))]+[(j, (j+1) % n, n+j) for j in range(n)]+[((j+1) % n, n+(j+1) % n, n+j) for j in range(n)]+[(n+j, n+(j+1) % n, 2*n) for j in range(n)]
+        me = bpy.data.meshes.new('gm'); me.from_pydata(vs, [], fs); bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free(); o = obj('gm', me, g); o.location = (0, top-.19, z0); o.rotation_euler = (.3, 0, 0)
+        gv = [o.rotation_euler.to_matrix() @ Vector(v)+Vector(o.location) for v in vs[n:2*n]]; curve('gr', [tuple(v) for v in gv], .001, silver, cyclic=True)
+        for a, b in zip(gv, gv[1:]+gv[:1]): curve('r', [tuple(a), tuple(a.lerp(b, .5)), tuple(b)], .0085, silver)
+        curve('hg', [(0, top+.02, z0), (0, top-.04, z0), (0, top-.1, z0)], .009, silver)
     elif cid.startswith('initial-'):
         c = bpy.data.curves.new('t', 'FONT'); c.body = cid[-1].upper(); c.font = bpy.data.fonts.load(FONT); c.size = .5; c.align_x = 'CENTER'; c.align_y = 'TOP_BASELINE'; c.extrude = .022; c.bevel_depth = .017; c.bevel_resolution = 5; c.offset = -.002
         o = obj('t', c, gold); o.location = (0, top-.355, z0)

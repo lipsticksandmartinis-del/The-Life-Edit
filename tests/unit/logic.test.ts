@@ -1,3 +1,6 @@
+import { achievements, challenges } from '@/config/collection'
+import { charmTypes } from '@/config/journal'
+import { acts, due, runs, totals, weekly, type Get } from '@/lib/collection'
 import { render, sounds } from '@/lib/ambience'
 import { card, isStandard, standard } from '@/config/studio'
 import { library, themes, twists, twistFor } from '@/config/quests'
@@ -75,4 +78,22 @@ group('focus studio', () => {
     for (let s = 0; s < 6; s++) { const part = rms(x.slice(s * sr, (s + 1) * sr)); expect(part / all).toBeGreaterThan(0.6); expect(part / all).toBeLessThan(1.6) }
     const steps = Array.from(x.slice(1), (v, i) => Math.abs(v - x[i])).sort((a, b) => a - b); expect(Math.abs(x[0] - x[x.length - 1])).toBeLessThan(steps[Math.floor(steps.length * 0.999)] + 0.02)
   })
+})
+
+group('my collection', () => {
+  const from = (d: Record<string, object[]>): Get => ((t: string) => d[t] ?? []) as unknown as Get, on = (days: string[]) => days.map((day) => ({ kind: 'habit' as const, day }))
+  it('adds up points and ignores unfinished or empty records', () => {
+    const t = totals(from({ tasks: [{ status: 'done', completed_at: '2027-01-05T12:00:00Z' }, { status: 'todo', completed_at: null }], journal_entries: [{ title: '', body: '  ', day: '2027-01-05' }, { title: 'x', body: '', day: '2027-01-05' }], focus_sessions: [{ kind: 'focus', seconds: 1500, day: '2027-01-05' }, { kind: 'short', seconds: 300, day: '2027-01-05' }], achievements: [{ key: 'week:2027-01-04' }, { key: 'dear-diary' }] }))
+    expect(t.points).toBe(5 + 10 + 10 + 50); expect(t.minutes).toBe(25); expect(t.corners).toBe(3); expect(t.challenges).toBe(1)
+  })
+  it('a run survives two quiet days, not three, and the longest is kept', () => {
+    expect(runs(on(['2027-01-01', '2027-01-04', '2027-01-05']), '2027-01-08')).toEqual({ now: 3, longest: 3 }); expect(runs(on(['2027-01-01', '2027-01-02', '2027-01-06']), '2027-01-06')).toEqual({ now: 1, longest: 2 }); expect(runs(on(['2027-01-01']), '2027-01-09')).toEqual({ now: 0, longest: 1 }); expect(runs(on(['2027-02-01']), '2027-01-09')).toEqual({ now: 0, longest: 0 }); expect(runs([], '2027-01-09')).toEqual({ now: 0, longest: 0 })
+  })
+  it('the challenge changes every Monday and goes round, also before 2027', () => { const at = (d: string) => weekly([], d); expect(at('2027-01-04').c).toBe(challenges[0]); expect(at('2027-01-10').c).toBe(challenges[0]); expect(at('2027-01-11').c).toBe(challenges[1]); expect(at('2027-02-22').c).toBe(challenges[0]); expect(at('2026-12-29').c).toBe(challenges[6]); expect(at('2027-01-10').key).toBe('week:2027-01-04') })
+  it('counts only this week, and days or kinds where it says so', () => {
+    const j = (day: string) => ({ kind: 'journal' as const, day }); expect(weekly([j('2027-01-03'), j('2027-01-04'), j('2027-01-10')], '2027-01-06')).toMatchObject({ have: 2, done: false }); expect(weekly([j('2027-01-04'), j('2027-01-04'), j('2027-01-10')], '2027-01-06').done).toBe(true)
+    const h = challenges.findIndex((c) => c.by === 'days'), mon = `2027-01-${String(4 + 7 * h).padStart(2, '0')}`; expect(weekly(on([mon, mon, mon, mon]), mon).have).toBe(1)
+  })
+  it('offers each thing once', () => { const e = { title: 'a', body: '', day: '2027-01-05' }, d = { journal_entries: [e, e, e] }; expect(due(from(d), '2027-01-06')).toEqual(['week:2027-01-04', 'dear-diary']); expect(due(from({ ...d, achievements: [{ key: 'week:2027-01-04' }, { key: 'dear-diary' }] }), '2027-01-06')).toEqual([]); expect(due(from({}), '2027-01-06')).toEqual([]) })
+  it('has unique ids and a picture for every earned charm', () => { const ids = achievements.map((a) => a.id); expect(new Set(ids).size).toBe(ids.length); expect(achievements.flatMap((a) => a.charm ?? []).sort()).toEqual(charmTypes.filter((c) => c.earned).map((c) => c.id).sort()); expect(acts(from({}))).toEqual([]) })
 })

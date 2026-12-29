@@ -18,6 +18,7 @@ import { background } from '@/config/backgrounds'
 import { Backdrop } from './Backdrop'
 import { ReminderBell } from './Reminders'
 import { Search, searchOpen } from './Search'
+import { Keeper } from './Keeper'
 import { clock, leftOf, timer, useTick, useTimerEngine } from './timer'
 
 const railOn = ['/home', '/agenda/today', '/agenda/projects', '/agenda/habits', '/agenda/routines']
@@ -27,7 +28,7 @@ export function Shell() {
   useEffect(() => { setMenu(false); window.scrollTo(0, 0) }, [loc.pathname])
   useEffect(() => { const f = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); searchOpen.set(true) } }; addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [])
   const rail = railOn.includes(loc.pathname), back = background(p.background)
-  return <div className={cx('shell', rail && 'with-rail', back.id && 'papered')}><Backdrop b={back} />
+  return <div className={cx('shell', rail && 'with-rail', back.id && 'papered')}><Backdrop b={back} /><Keeper />
     <a className="skip-link" href="#main" onClick={(e) => { e.preventDefault(); main.current?.focus() }}>Skip to content</a>
     <aside className={cx('side', menu && 'open')} aria-label="Notebooks"><div className="side-top"><Link to="/home" className="wordmark">{brand.name}</Link><IconBtn className="only-sm" label="Close menu" onClick={() => setMenu(false)}><X size={20} /></IconBtn></div><Nav /></aside>
     <div className="stage"><TopBar />{isPreview && <p className="preview-note">Preview mode. Your changes stay in this browser and are not backed up.</p>}
