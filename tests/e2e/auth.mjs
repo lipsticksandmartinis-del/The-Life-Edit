@@ -9,6 +9,9 @@ await suite('auth', [
     while (await p.locator('.charm-row').count()) await p.locator('.charm-row').first().getByRole('button', { name: /Remove/ }).click(); const tray = p.locator('.charm-tray button'); eq(await tray.count(), 15, 'charms'); for (let i = 0; i < 15; i++) { await tray.nth(i).click(); await until(async () => (await p.locator('.charm-row').count()) === 1, 'added'); await p.locator('.charm-row').getByRole('button', { name: /Remove/ }).click(); await until(async () => (await p.locator('.charm-row').count()) === 0, 'removed') }
     for (let i = 0; i < 8; i++) await tray.nth(i).click(); ok(await tray.first().isDisabled(), 'ninth charm is refused'); eq(missing, [], 'missing art')
   }],
+  ['the landscape sits behind onboarding, not behind log in', async ({ p }) => {
+    const back = () => p.evaluate(() => getComputedStyle(document.querySelector('.ob'), '::before').backgroundImage); await p.goto(`${base}/start/cover`); await p.locator('.ob-panel h1').waitFor(); ok(/pixel-landscape/.test(await back()), 'onboarding'); await p.goto(`${base}/login`); await p.locator('.ob-panel h1').waitFor(); eq(await back(), 'none', 'log in')
+  }],
   ['design a journal, sign up, confirm by email, keep the design', async ({ p }) => {
     const email = newMail('new'); await design(p); await p.reload(); await p.getByLabel('Email').fill(email); await p.getByLabel('Password', { exact: true }).fill('short'); await p.getByRole('button', { name: 'Create my account' }).click(); await p.getByText('Choose a longer password').waitFor()
     await p.getByLabel('Password', { exact: true }).fill(pass); await p.getByRole('button', { name: 'Create my account' }).click(); await p.getByText('Check your inbox').waitFor(); await p.goto(await letter(email)); await p.waitForURL(/\/home/); await p.getByRole('heading', { name: /Noor/ }).waitFor()

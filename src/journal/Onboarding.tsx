@@ -5,12 +5,15 @@ import { SignUp } from '@/auth/screens'
 import { blank, draft } from '@/auth/draft'
 import { useSession } from '@/auth/session'
 import { archetype } from '@/config/archetypes'
+import { background } from '@/config/backgrounds'
 import { brand } from '@/config/brand'
 import { coverFile, Journal } from './Journal'
 import { covers } from '@/config/journal'
 import { Btn } from '@/ui/kit'
 import { ArcDetail, ArcPick, CharmPick, CoverPick, ManifestPick } from './pickers'
 
+/** The landscape behind every step. It is the same file My workspace offers, so nothing extra is downloaded. */
+const scene = { '--scene': `url("${background('pixel-landscape').url}")` } as React.CSSProperties
 const steps = ['cover', 'charms', 'you', 'arc', 'open', 'account'] as const
 const copy: Record<string, [string, string]> = {
   cover: ['Pick your cover', 'This is the journal you will carry all year. You can change it whenever you like.'],
@@ -34,7 +37,7 @@ export function Onboarding() {
   const next = () => { if (step === 'you' && !d.preferred_name.trim()) { setErr('Add the name you would like to see in your planner.'); document.getElementById('ob-name')?.focus(); return } setErr(''); go(i + 1) }
   if (step === 'account' && !d.done) { return <Wrap><div className="ob-panel"><h1>Start with your journal</h1><p>Design it first, then save it to an account.</p><Btn kind="main" onClick={() => go(0)}>Design my journal</Btn></div></Wrap> }
   const a = archetype(d.archetype), page = <FirstPage name={d.preferred_name} title={d.personal_title} initials={d.initials} manifestation={d.manifestation} />
-  if (step === 'open') return <div className="ob opening" onClick={finish}><motion.div className="opening-stage" animate={zoom ? { scale: 3.4, opacity: 0 } : { scale: 1, opacity: 1 }} transition={{ duration: 0.95, ease: [0.6, 0, 0.8, 0.4] }}><motion.div animate={{ x: stage === 'open' && !reduce ? '18%' : 0 }} transition={{ duration: 1.4, ease: [0.6, 0.02, 0.2, 1] }}><Journal look={d} stage={stage}>{page}</Journal></motion.div></motion.div><Btn className="skip" onClick={(e) => { e.stopPropagation(); finish() }}>Skip</Btn>{err && <p className="err" role="alert">{err}</p>}</div>
+  if (step === 'open') return <div className="ob opening scenic" style={scene} onClick={finish}><motion.div className="opening-stage" animate={zoom ? { scale: 3.4, opacity: 0 } : { scale: 1, opacity: 1 }} transition={{ duration: 0.95, ease: [0.6, 0, 0.8, 0.4] }}><motion.div animate={{ x: stage === 'open' && !reduce ? '18%' : 0 }} transition={{ duration: 1.4, ease: [0.6, 0.02, 0.2, 1] }}><Journal look={d} stage={stage}>{page}</Journal></motion.div></motion.div><Btn className="skip" onClick={(e) => { e.stopPropagation(); finish() }}>Skip</Btn>{err && <p className="err" role="alert">{err}</p>}</div>
   return <Wrap step={i}>
     <div className={`ob-stage ${step === 'arc' ? 'hide-sm' : ''}`}>{step === 'you' ? <div className="page-preview"><Journal look={d} stage="open" still>{page}</Journal></div> : <Journal look={d} />}</div>
     <AnimatePresence mode="wait" initial={false}><motion.div key={step} className={`ob-panel p-${step}`} initial={{ opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.2 }}>
@@ -52,6 +55,6 @@ export function Onboarding() {
 }
 function Wrap({ children, step }: { children: React.ReactNode; step?: number }) {
   const s = useSession()
-  return <div className="ob"><header className="ob-top"><span className="wordmark">{brand.name}</span>{step != null && step < 4 && <ol className="ob-steps" aria-label="Progress">{['Cover', 'Charms', 'You', 'Archetype'].map((n, k) => <li key={n} aria-current={k === step ? 'step' : undefined} className={k < step ? 'done' : ''}>{k < step ? <Link to={`/start/${steps[k]}`}>{n}</Link> : n}</li>)}</ol>}{s.status === 'new' ? <button className="link" onClick={() => void s.signOut()}>Log out</button> : <Link to="/login">Log in</Link>}</header><main className="ob-main">{children}</main></div>
+  return <div className="ob scenic" style={scene}><header className="ob-top"><span className="wordmark">{brand.name}</span>{step != null && step < 4 && <ol className="ob-steps" aria-label="Progress">{['Cover', 'Charms', 'You', 'Archetype'].map((n, k) => <li key={n} aria-current={k === step ? 'step' : undefined} className={k < step ? 'done' : ''}>{k < step ? <Link to={`/start/${steps[k]}`}>{n}</Link> : n}</li>)}</ol>}{s.status === 'new' ? <button className="link" onClick={() => void s.signOut()}>Log out</button> : <Link to="/login">Log in</Link>}</header><main className="ob-main">{children}</main></div>
 }
 export { blank }

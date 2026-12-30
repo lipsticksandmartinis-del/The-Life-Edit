@@ -189,3 +189,9 @@
 .board { isolation: isolate } .reading li > div, .lib-top > * { min-width: 0 } .reading .bar { max-width: 100% }
 @media (max-width: 720px) { .cols-2.lib-top { flex-direction: column; align-items: stretch } }
 .papered .shelf { background: color-mix(in srgb, var(--paper) 84%, transparent) }
+/* the landscape behind journal onboarding only; log in and reset keep their plain counter. Ivory plates sit behind text without moving it. */
+.ob.scenic { --plate: rgb(255 249 238 / .9); position: relative; isolation: isolate; background: #BFD6E8 }
+.scenic::before { content: ''; position: fixed; inset: 0 0 auto; height: 100vh; height: 100lvh; z-index: -2; background: var(--scene) 40% 100% / cover no-repeat; pointer-events: none }
+.scenic .ob-top { background: var(--plate); margin-bottom: 26px; border-bottom: 1px solid var(--line) } .scenic .ob-panel { position: relative; isolation: isolate } .scenic .ob-panel::before { content: ''; position: absolute; inset: -20px; z-index: -1; background: var(--plate); border-radius: 14px }
+@media (max-aspect-ratio: 1/1) { .scenic::before { background-position: 86% 100% } }
+@media (max-width: 800px) { .scenic .ob-top { margin-bottom: 10px } .scenic .ob-panel::before { inset: -8px -10px } .scenic .ob-panel { margin-top: 10px } }
