@@ -188,4 +188,4 @@
 @media (max-width: 720px) { .chapter-head > .scene-pic { width: 100% } .plat-link { grid-template-columns: 1fr auto } .plat-link label { grid-column: 1 / -1 } .plat-link .err { grid-column: 1 } .surprise-book { grid-template-columns: 96px 1fr; gap: 14px } }
 .board { isolation: isolate } .reading li > div, .lib-top > * { min-width: 0 } .reading .bar { max-width: 100% }
 @media (max-width: 720px) { .cols-2.lib-top { flex-direction: column; align-items: stretch } }
-.papered .shelves > section { background: color-mix(in srgb, var(--paper) 84%, transparent) }
+.papered .shelf { background: color-mix(in srgb, var(--paper) 84%, transparent) }
