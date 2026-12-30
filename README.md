@@ -65,7 +65,7 @@ The last two need local Supabase. End-to-end also needs `npm run dev` running, a
 ## Swap the pictures
 - **Archetype pictures:** none are included, so all 15 archetypes show their pixel emblem. To use pictures, add square WebP files to `src/assets/characters`, named after the archetype's `id` in `src/config/archetypes.ts` (`strategist.webp`). Use only art you have the rights to. Earlier commits contain film and TV stills, so keep this repository private.
 - **Wallpapers:** `src/assets/wallpapers`, listed in `src/config/backgrounds.ts`.
-- **Charms:** `public/journal/charm-<id>.webp`, 300 by 417 px with the hook at the top centre, listed in `src/config/journal.ts`. The two leather stars carry maker's marks, so check those rights too.
+- **Charms:** `public/journal/charm-<id>.webp`, 300 by 417 px with the hook at the top centre, listed in `src/config/journal.ts`. To hang new art on the strap loop, run `scripts/hang-charms.py`.
 
 ## How data behaves
 - Each fact is stored once. Completing a task on Today updates its project, goal links, progress ring and Wrapped.
