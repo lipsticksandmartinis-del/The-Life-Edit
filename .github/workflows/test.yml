@@ -32,14 +32,17 @@ jobs:
       - run: npm run test:rls
       - run: npm run build && npm run build:preview
       - name: Browser tests
+        timeout-minutes: 12
         run: |
           mkdir -p test-results
           (set -a; . ./.env.local; DEMO_EMAIL=demo@example.com DEMO_PASSWORD=demo-planner-2027 node scripts/seed-demo.mjs)
-          node scripts/serve-dist.mjs & sleep 2
+          node scripts/serve-dist.mjs > /dev/null 2>&1 &
+          trap "kill $!" EXIT; sleep 2
           BASE_URL=http://127.0.0.1:4173 npm run test:e2e
           npm run test:preview
       - name: Robot check
         run: |
           VITE_TURNSTILE_SITE_KEY=test npx vite build --outDir dist-captcha
-          DIST=dist-captcha PORT=4183 node scripts/serve-dist.mjs & sleep 2
+          DIST=dist-captcha PORT=4183 node scripts/serve-dist.mjs > /dev/null 2>&1 &
+          trap "kill $!" EXIT; sleep 2
           BASE_URL=http://127.0.0.1:4183 node tests/e2e/captcha.mjs
