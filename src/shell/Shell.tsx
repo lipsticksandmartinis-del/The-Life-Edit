@@ -5,6 +5,7 @@ import { saveProfile, useProfile, useProfileEffects } from '@/auth/session'
 import { brand } from '@/config/brand'
 import { groupOf, nav, places, type NavItem } from '@/config/nav'
 import { db, isPreview, useLoad } from '@/data/db'
+import { waiting } from '@/data/outbox'
 import { newEvent, newTask } from '@/data/tasks'
 import { hush, playing } from '@/lib/ambience'
 import { fmtLong, today } from '@/lib/dates'
@@ -33,12 +34,14 @@ export function Shell() {
   return <div className={cx('shell', rail && 'with-rail', back.id && 'papered')}><Backdrop b={back} /><Keeper />
     <a className="skip-link" href="#main" onClick={(e) => { e.preventDefault(); main.current?.focus() }}>Skip to content</a>
     <aside className={cx('side', menu && 'open')} aria-label="Notebooks"><div className="side-top"><Link to="/home" className="wordmark">{brand.name}</Link><IconBtn className="only-sm" label="Close menu" onClick={() => setMenu(false)}><X size={20} /></IconBtn></div><Nav /></aside>
-    <div className="stage"><TopBar />{isPreview && <p className="preview-note">Preview mode. Your changes stay in this browser and are not backed up.</p>}
+    <div className="stage"><TopBar /><Waiting />{isPreview && <p className="preview-note">Preview mode. Your changes stay in this browser and are not backed up.</p>}
       <div className="stage-in"><main id="main" ref={main} tabIndex={-1}><SubNav path={loc.pathname} /><Boundary k={loc.pathname}><Suspense fallback={<Loading />}><Outlet /></Suspense></Boundary></main>{rail && <aside className="rail" aria-label="Calendar and upcoming">{side.map(([id, W]) => <W key={id} />)}</aside>}</div></div>
     <nav className="bottom" aria-label="Main"><NavLink to="/home"><HomeIcon size={20} />Home</NavLink><NavLink to="/agenda/today"><Sun size={20} />Today</NavLink><QuickAdd mobile /><NavLink to="/memoir/journal"><NotebookPen size={20} />Journal</NavLink><button type="button" aria-expanded={menu} onClick={() => setMenu(true)}><Menu size={20} />Menu</button></nav>
     <Search /><PremiumWindow /><Companion />
   </div>
 }
+/** Says so when changes are still only on this device. */
+function Waiting() { const n = waiting.use(); return n ? <p className="waiting-note" role="status">{n === 1 ? 'One change is' : `${n} changes are`} saved on this device and will sync when the connection is back.</p> : null }
 function Nav() {
   const p = useProfile(), at = useLocation().pathname, toggle = (b: string) => void saveProfile(p, { nav_collapsed: p.nav_collapsed.includes(b) ? p.nav_collapsed.filter((x) => x !== b) : [...p.nav_collapsed, b] }).catch(() => {})
   return <nav className="nav"><NavLink to="/home" className="nav-home"><Pixel name="heart" size={18} />Home</NavLink>

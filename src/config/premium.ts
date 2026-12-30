@@ -16,6 +16,8 @@ export const premium: { id: string; name: string; art: Art; color: string; text:
   { id: 'wardrobe', name: 'Exclusive collections', art: 'hanger', color: 'pink', text: 'More ways to dress your journal and your workspace.', items: ['Covers', 'Charms', 'Backgrounds', 'Archetype charm sets'] },
   { id: 'monthly-edit', name: 'The Monthly Edit', art: 'letter', color: 'blue', text: 'A themed collection each month, with every past edition to browse.', items: ['Full monthly collection', 'Past editions', 'Limited cosmetics'] },
 ]
+/** Shown next to the button and saved word for word with each entry, so it is always clear what someone agreed to. */
+export const consent = (email: string) => `By joining, you agree that we save ${email.slice(0, 240)} and use it only to tell you when Premium opens. You can leave at any time.`
 /** The five planned Focus Studio rooms, as early sketches. Ids are stored with feature interest, so keep them. */
 export const rooms = [
   { id: 'room-parisian', name: 'The Parisian Café', art: parisian }, { id: 'room-library', name: 'The Library', art: library }, { id: 'room-manhattan', name: 'Midnight in Manhattan', art: manhattan },

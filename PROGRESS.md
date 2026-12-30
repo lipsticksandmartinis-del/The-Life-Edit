@@ -23,6 +23,7 @@
 - [x] Premium made visible: top button, Home banner, previews in each section, counts without planner content
 - [x] Home at full strength from the first visit (all widgets, open notebooks, Premium banner, companion offer), with a Corner Café card; choices in Edit home are kept, previews fold to one line, no window opens by itself
 - [x] Interactive companion: greetings, next step, cheers, mood, reset and twist offers, café animations, six free accessories, Premium previews
+- [x] Refinements: photo uploads closed (V1 photos kept), Inspiration Archive, streaming platforms, Surprise me, journal conflicts, changes kept offline, limits, CAPTCHA (off until a key is set), legal drafts, backup and restore rehearsed locally, test and backup workflows
 
 ## Built, not covered by an automated test
 - [ ] Changing the account email address
@@ -36,7 +37,8 @@
 - [ ] Supabase project, SMTP sender, Cloudflare Workers site, domain ([steps](docs/DEPLOYMENT.md))
 - [x] Film and TV stills removed; characters show pixel emblems until authorised portraits are added
 - [ ] Final product name
-- [ ] Privacy policy and terms
+- [ ] Review and approve the drafted privacy policy and terms (`src/legal/config.ts`)
+- [ ] Resend, domain, CAPTCHA keys and backup secrets ([steps](docs/OPERATIONS.md))
 
 ## Not built
-- Server push or email reminders, live sync between open devices, offline editing beyond the journal
+- Server push or email reminders, instant sync between open devices

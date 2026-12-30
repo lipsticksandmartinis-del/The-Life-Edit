@@ -17,7 +17,7 @@ export async function account(profile = {}) {
   const email = newMail(), { data, error } = await root.auth.admin.createUser({ email, password: pass, email_confirm: true }); if (error) throw error; const id = data.user.id
   const p = await root.from('profiles').insert({ user_id: id, preferred_name: 'Tess', onboarded_at: new Date().toISOString(), ...profile }); if (p.error) throw p.error
   const c = await root.from('categories').insert([['task', 'Work'], ['expense', 'Groceries'], ['income', 'Salary'], ['goal', 'Career'], ['idea', 'Creative'], ['memory', 'Travel'], ['evidence', 'Compliments'], ['experience', 'Alone']].map(([kind, name]) => ({ user_id: id, kind, name }))); if (c.error) throw c.error
-  return { email, id, rows: async (t) => { const r = await root.from(t).select().eq('user_id', id).order('created_at'); if (r.error) throw r.error; return r.data } }
+  return { email, id, pass, rows: async (t) => { const r = await root.from(t).select().eq('user_id', id).order('created_at'); if (r.error) throw r.error; return r.data } }
 }
 const meta = JSON.parse(readFileSync('src/data/schema-meta.json', 'utf8')), PID = '00000000-0000-4000-8000-000000000001'
 const make = (t, row) => ({ ...structuredClone(meta[t].defaults), id: crypto.randomUUID(), user_id: PID, created_at: new Date().toISOString(), updated_at: new Date().toISOString(), ...row })

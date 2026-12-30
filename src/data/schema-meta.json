@@ -166,7 +166,8 @@
    "media_id",
    "color",
    "recommend",
-   "finished_on"
+   "finished_on",
+   "genre"
   ],
   "defaults": {
    "author": "",
@@ -178,7 +179,8 @@
    "media_id": null,
    "color": "pink",
    "recommend": false,
-   "finished_on": null
+   "finished_on": null,
+   "genre": ""
   },
   "fks": [
    [
@@ -329,14 +331,16 @@
    "color",
    "starts_on",
    "ends_on",
-   "media_id"
+   "media_id",
+   "cover"
   ],
   "defaults": {
    "note": "",
    "color": "lilac",
    "starts_on": "@today",
    "ends_on": null,
-   "media_id": null
+   "media_id": null,
+   "cover": ""
   },
   "fks": [
    [
@@ -680,6 +684,32 @@
   ],
   "uniques": []
  },
+ "inspirations": {
+  "cols": [
+   "id",
+   "user_id",
+   "created_at",
+   "updated_at",
+   "title",
+   "url",
+   "kind",
+   "note",
+   "category_id"
+  ],
+  "defaults": {
+   "kind": "other",
+   "note": "",
+   "category_id": null
+  },
+  "fks": [
+   [
+    "category_id",
+    "categories",
+    "null"
+   ]
+  ],
+  "uniques": []
+ },
  "journal_entries": {
   "cols": [
    "id",
@@ -848,12 +878,16 @@
    "day",
    "location",
    "category_id",
-   "reflection"
+   "reflection",
+   "sticker",
+   "paper"
   ],
   "defaults": {
    "location": "",
    "category_id": null,
-   "reflection": ""
+   "reflection": "",
+   "sticker": "",
+   "paper": ""
   },
   "fks": [
    [
@@ -966,10 +1000,14 @@
    "created_at",
    "updated_at",
    "email",
-   "interest"
+   "interest",
+   "consent",
+   "consented_at"
   ],
   "defaults": {
-   "interest": ""
+   "interest": "",
+   "consent": "",
+   "consented_at": "2026-12-30T07:04:04.623086+00:00"
   },
   "fks": [],
   "uniques": [
@@ -1577,7 +1615,8 @@
    "notes",
    "media_id",
    "watched_on",
-   "color"
+   "color",
+   "platforms"
   ],
   "defaults": {
    "kind": "film",
@@ -1586,7 +1625,8 @@
    "notes": "",
    "media_id": null,
    "watched_on": null,
-   "color": "lilac"
+   "color": "lilac",
+   "platforms": []
   },
   "fks": [
    [

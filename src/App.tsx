@@ -9,6 +9,7 @@ import { brand } from './config/brand'
 import { queryClient } from './data/db'
 import { SeriesChooser } from './data/tasks'
 import { Onboarding } from './journal/Onboarding'
+import { Privacy, Terms } from './legal/Legal'
 import { Shell } from './shell/Shell'
 import { Editor } from './ui/editor'
 import { Asker, Btn, Empty } from './ui/kit'
@@ -43,6 +44,7 @@ export function App() {
   return <QueryClientProvider client={queryClient}><MotionConfig reducedMotion="user"><SessionProvider><Router>
     <Routes>
       <Route path="/start/:step?" element={<Open><Onboarding /></Open>} />
+      <Route path="/privacy" element={<Privacy />} /><Route path="/terms" element={<Terms />} />
       <Route path="/login" element={<Open><Login /></Open>} /><Route path="/signup" element={<Navigate to="/start/cover" replace />} /><Route path="/forgot" element={<Open><Forgot /></Open>} /><Route path="/reset" element={<Reset />} />
       <Route element={<Gate><Suspense fallback={<Splash />}><Shell /></Suspense></Gate>}>
         <Route path="/home" element={<Home />} />

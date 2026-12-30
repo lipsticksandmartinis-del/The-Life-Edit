@@ -84,4 +84,10 @@ export class Boundary extends Component<{ children: ReactNode; k?: string }, { b
   componentDidUpdate(p: { k?: string }) { if (p.k !== this.props.k && this.state.bad) this.setState({ bad: false }) }
   render() { return this.state.bad ? <Empty art="cursor" title="This page hit a problem" text="Nothing you saved is affected. Reload to carry on." action={<Btn kind="main" onClick={() => location.reload()}>Reload</Btn>} /> : this.props.children }
 }
-export const useDebounced = <A extends unknown[]>(f: (...a: A) => void, ms: number) => { const t = useRef<ReturnType<typeof setTimeout>>(undefined), g = useRef(f); g.current = f; return useRef((...a: A) => { clearTimeout(t.current); t.current = setTimeout(() => g.current(...a), ms) }).current }
+/** Waits for a pause before running, but never lets the page close or hide with something still waiting. */
+export function useDebounced<A extends unknown[]>(f: (...a: A) => void, ms: number) {
+  const t = useRef<ReturnType<typeof setTimeout>>(undefined), g = useRef(f), last = useRef<A | null>(null); g.current = f
+  const now = useRef(() => { clearTimeout(t.current); const a = last.current; last.current = null; if (a) g.current(...a) }).current
+  useEffect(() => { const h = () => { if (document.hidden) now() }; document.addEventListener('visibilitychange', h); addEventListener('pagehide', now); return () => { document.removeEventListener('visibilitychange', h); removeEventListener('pagehide', now); now() } }, [])
+  return useRef((...a: A) => { last.current = a; clearTimeout(t.current); t.current = setTimeout(now, ms) }).current
+}

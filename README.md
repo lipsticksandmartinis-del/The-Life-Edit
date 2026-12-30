@@ -72,12 +72,13 @@ The last two need local Supabase. End-to-end also needs `npm run dev` running, a
 - Changes show at once, roll back if the server refuses, and offer a retry.
 - Journal text is written to the device on every keystroke and cleared when the server confirms it.
 - Money is stored as whole thousandths, never floating point. Changing currency relabels amounts; it does not convert them.
-- Photos are re-encoded in the browser, which drops location metadata, and stored in a private bucket behind short-lived links.
+- New photos cannot be added; the database and storage refuse them too. Photos from V1 stay in a private bucket and can be seen, exported and deleted.
+- Changes made without a connection wait on the device and are sent later. Two versions of a journal entry are never merged or overwritten silently.
 
 ## Known limits
 - Reminders and break nudges work only while the planner is open in a tab. There is no server push or email.
 - A sealed letter is hidden by the app, not encrypted. Its owner could still read it through a data export.
-- Offline protection covers journal text. Other edits need a connection.
-- Changes made on another device appear after a refresh or refocus, not live.
+- Text other than the journal is last-write-wins if two devices edit the same record at once.
+- Changes made on another device appear on refocus or within about a minute, not instantly.
 
-Deployment: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Plan: [BUILD-PLAN.md](BUILD-PLAN.md). Status: [PROGRESS.md](PROGRESS.md).
+Deployment: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Email, backups, rollback: [docs/OPERATIONS.md](docs/OPERATIONS.md). Plan: [BUILD-PLAN.md](BUILD-PLAN.md). Status: [PROGRESS.md](PROGRESS.md).

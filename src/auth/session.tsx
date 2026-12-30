@@ -1,7 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { applyTheme } from '@/config/themes'
-import { backend, db, explain, isPreview, load, queryClient, setUser, useRows } from '@/data/db'
+import { backend, db, explain, isPreview, load, queryClient, setUser, startSync, useRows, userId } from '@/data/db'
 import { clearPreview, PREVIEW_USER } from '@/data/preview'
+import { sendDrafts } from '@/data/drafts'
 import { supabase } from '@/data/supabase'
 import type { Patch, Profile, User } from '@/data/types'
 import { setLocale } from '@/lib/dates'
@@ -22,12 +23,15 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const enter = async (user: User, meta?: { journal?: Draft }) => {
     if (busy.current === user.id) return; busy.current = user.id; setUser(user.id); setS((o) => ({ ...o, user, status: o.status === 'in' ? 'in' : 'loading' }))
     try {
+      await startSync()
       if (!(await load('profiles')).length) {
         const d = draft.get().done ? draft.get() : meta?.journal?.preferred_name ? { ...draft.get(), ...meta.journal, done: true } : null
         if (!d) { setS((o) => ({ ...o, user, status: 'new' })); return }
         await createProfile(d)
+        // The journal travelled with the sign-up. It is in the planner now, so the copy kept with the login goes.
+        if (meta?.journal) void supabase?.auth.updateUser({ data: { journal: null } }).catch(() => {})
       } else draft.clear()
-      setS((o) => ({ ...o, user, status: 'in' }))
+      setS((o) => ({ ...o, user, status: 'in' })); void sendDrafts()
     } catch (e) { busy.current = null; setS((o) => ({ ...o, user, status: 'error', error: explain(e) })) }
   }
   const leave = () => { busy.current = null; setUser(''); setS({ status: 'out', user: null }) }
@@ -57,9 +61,15 @@ export const saveProfile = (p: Profile, patch: Partial<Profile>) => db.update('p
 /** Keeps theme and date formats in step with the profile. */
 export function useProfileEffects() { const p = useProfile(); setLocale(p.locale, p.hour12); useEffect(() => applyTheme(p.theme), [p.theme]) }
 
-/** Everything goes: photographs first (only the owner may), then the account row, which cascades to every table. */
-export async function deleteAccount() {
-  const media = await load('media'); for (let i = 0; i < media.length; i += 100) await backend.removeFiles(media.slice(i, i + 100).map((m) => m.path))
-  if (isPreview) return
+/** Proves it is really them: a fresh sign-in with the same address. The server checks for one before an account can be closed. */
+export async function confirmPassword(email: string, password: string, captchaToken?: string) { const { error } = await supabase!.auth.signInWithPassword({ email, password, options: { captchaToken } }); if (error) throw error }
+/** The account goes first, with every record in it. Then the photo files, while this sign-in is still valid. So a failure half way never costs someone their photos and leaves the account open.
+ *  Returns how many files are still there; the owner's cleanup removes those. */
+export async function deleteAccount(): Promise<number> {
+  if (isPreview) return 0
+  const id = userId(), known = (await load('media')).map((m) => m.path), folder = await backend.files(id).catch(() => [] as string[]), paths = [...new Set([...known, ...folder])]
   const { error } = await supabase!.rpc('delete_my_account'); if (error) throw error
+  let left = paths
+  for (let i = 0; i < 3 && left.length; i++) { for (let k = 0; k < left.length; k += 100) await backend.removeFiles(left.slice(k, k + 100)).catch(() => {}); left = await backend.files(id).catch(() => left) }
+  return left.length
 }

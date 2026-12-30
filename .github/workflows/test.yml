@@ -1,0 +1,45 @@
+name: Tests
+# Every push is tested against a real local Supabase. Merge v2 into main only when this is green.
+on:
+  push:
+    branches: [main, v2]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npx tsc && npm test
+      - name: Browser
+        run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - name: Local Supabase
+        run: |
+          npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,realtime,supavisor,postgres-meta
+          npx supabase status -o env > .status
+          . ./.status
+          { echo "VITE_SUPABASE_URL=$API_URL"; echo "VITE_SUPABASE_ANON_KEY=$ANON_KEY"; echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"; } > .env.local
+          rm .status
+      - run: npm run test:rls
+      - run: npm run build && npm run build:preview
+      - name: Browser tests
+        run: |
+          mkdir -p test-results
+          (set -a; . ./.env.local; DEMO_EMAIL=demo@example.com DEMO_PASSWORD=demo-planner-2027 node scripts/seed-demo.mjs)
+          node scripts/serve-dist.mjs & sleep 2
+          BASE_URL=http://127.0.0.1:4173 npm run test:e2e
+          npm run test:preview
+      - name: Robot check
+        run: |
+          VITE_TURNSTILE_SITE_KEY=test npx vite build --outDir dist-captcha
+          DIST=dist-captcha PORT=4183 node scripts/serve-dist.mjs & sleep 2
+          BASE_URL=http://127.0.0.1:4183 node tests/e2e/captcha.mjs

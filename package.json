@@ -5,7 +5,7 @@
   "scripts": {
     "test": "vitest run tests/unit",
     "dev": "vite",
-    "build": "tsc && vite build",
+    "build": "tsc && vitest run tests/unit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc",
     "test:rls": "vitest run tests/integration",

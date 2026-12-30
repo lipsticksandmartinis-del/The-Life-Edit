@@ -50,7 +50,11 @@ export function previewBackend(): Backend {
       rows[i] = next; await write(t, rows); return next as unknown as Row<T>
     }),
     remove: (t, ids) => lock(() => drop(t, ids)),
-    upload: (p, f) => store.set(`f:${p}`, f),
+    updateSeen: <T extends Table>(t: T, id: string, patch: Patch<T>, seen: string) => lock(async () => {
+      const rows = await read(t), i = rows.findIndex((r) => r.id === id); if (i < 0 || rows[i].updated_at !== seen) return { now: (rows[i] ?? null) as unknown as Row<T> | null }
+      rows[i] = { ...rows[i], ...(patch as object), updated_at: new Date().toISOString() }; await write(t, rows); return { saved: rows[i] as unknown as Row<T> }
+    }),
+    versions: async () => ({}), since: async <T extends Table>(t: T) => { const rows = (await read(t)) as unknown as Row<T>[]; return { rows, count: rows.length } }, files: async () => [],
     removeFiles: async (ps) => { for (const p of ps) await store.del(`f:${p}`) },
     async fileUrl(p) { if (!objs.has(p)) { const b = await store.get<Blob>(`f:${p}`); if (!b) throw new Error('Image not found'); objs.set(p, URL.createObjectURL(b)) } return objs.get(p)! },
     readFile: async (p) => (await store.get<Blob>(`f:${p}`))!,
